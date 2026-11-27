@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Öğrenciler için etkileşimli fizik simülasyonları: eğik atış, basit sarkaç, dalga girişimi, Ohm yasası ve devreler.">
+<meta name="description" content="AP Physics 1 ve AP Precalculus için etkileşimli simülasyonlar ve alıştırma soruları.">
 <style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Kurcala Fizik Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,13 +30,15 @@
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
 .wrap{max-width:1240px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
 header.top{border-bottom:1px solid var(--line);background:var(--surface)}
-header.top .wrap{display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding-block:14px}
+header.top .wrap{display:flex;align-items:center;gap:10px 24px;flex-wrap:wrap;padding-block:12px}
 .brand{display:flex;align-items:baseline;gap:10px}
 .brand h1{font-family:var(--f-display);font-weight:800;font-size:1.5rem;margin:0;letter-spacing:-.02em}
 .brand h1 span{color:var(--accent)}
 .brand small{color:var(--muted);font-size:.85rem}
-nav.tabs{display:flex;gap:6px;overflow-x:auto;margin-left:auto;max-width:100%}
-nav.tabs a{font-family:var(--f-display);font-weight:600;text-decoration:none;color:var(--muted);padding:8px 14px;border-radius:8px;white-space:nowrap;border:1px solid transparent}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px 22px;width:100%;padding-bottom:2px}
+nav.tabs .grp{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+nav.tabs .grp>span{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-right:4px;white-space:nowrap}
+nav.tabs a{font-family:var(--f-display);font-weight:600;text-decoration:none;color:var(--muted);padding:6px 11px;border-radius:8px;white-space:nowrap;border:1px solid transparent}
 nav.tabs a:hover{color:var(--ink);background:var(--sunk)}
 nav.tabs a[aria-current="page"]{color:var(--ink);background:var(--accent-soft);border-color:var(--accent)}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
@@ -45,6 +47,39 @@ main{padding-block:22px 48px}
 .sim-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:14px}
 .sim-head h2{font-family:var(--f-display);font-weight:800;font-size:clamp(1.5rem,3vw,2.1rem);margin:0;letter-spacing:-.02em;text-wrap:balance}
 .sim-head p{margin:0;color:var(--muted);max-width:65ch}
+.sim-head .unit{flex-basis:100%;font-family:var(--f-mono);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent2)}
+table.cmp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.cmp th,table.cmp td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right;font-size:.88rem}
+table.cmp th:first-child{text-align:left;color:var(--muted);font-weight:400}
+table.cmp thead th{font-family:var(--f-display);font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+table.cmp td{font-family:var(--f-mono)}
+button.mini{padding:2px 9px;font-size:.82rem;border-radius:6px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.frow{display:grid;grid-template-columns:4.6em minmax(0,1fr) auto;gap:8px;align-items:center}
+.frow .fx{font-family:var(--f-mono);font-size:.85rem;white-space:nowrap}
+.quiz{margin-top:16px;border-color:var(--accent2)}
+.qhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.qhead h3{margin:0;color:var(--accent2)}
+.qscore{font-family:var(--f-mono);font-size:.82rem;color:var(--muted)}
+.qdots{display:flex;gap:5px;margin:10px 0 4px;flex-wrap:wrap}
+.qdots span{width:22px;height:6px;border-radius:3px;background:var(--line)}
+.qdots span.ok{background:var(--good)}
+.qdots span.cur{outline:2px solid var(--accent2);outline-offset:1px}
+.qmeta{margin:8px 0 2px;font-size:.8rem;color:var(--muted)}
+.qtext{margin:0 0 12px;font-size:1.05rem;font-weight:700;max-width:70ch}
+.qopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}
+.qopt{text-align:left;font-weight:400;padding:10px 12px;background:var(--sunk)}
+.qopt:hover:not(:disabled){border-color:var(--accent2)}
+.qopt.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface));font-weight:700}
+.qopt.wrong{border-color:var(--bad);text-decoration:line-through;opacity:.75}
+.qnum{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.qnum input{font:inherit;font-family:var(--f-mono);width:9em;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.qunit{font-family:var(--f-mono);color:var(--muted)}
+.qfb{min-height:1.5em;margin:12px 0 4px;max-width:75ch}
+.qfb.good{color:var(--good)} .qfb.bad{color:var(--bad)}
+.qfb b{color:inherit}
+.qact{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.qact .qnext{margin-left:auto}
 .lab{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
 .stage{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
 .stage canvas{display:block;width:100%;height:clamp(300px,56vh,560px);touch-action:none}
@@ -86,6 +121,7 @@ dl.read dd.big{color:var(--accent);font-weight:600}
   .lab,.below{grid-template-columns:minmax(0,1fr)}
   nav.tabs{margin-left:0}
   .stage canvas{height:clamp(280px,70vw,440px)}
+  #uc-canvas,#ra-canvas,#bu-canvas,#cl-canvas,#sp-canvas{height:min(125vw,560px)}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
@@ -97,10 +133,21 @@ dl.read dd.big{color:var(--accent);font-weight:600}
   <div class="wrap">
     <div class="brand"><h1>Kurcala<span>.</span>Lab</h1><small>Fiziği değiştirerek öğren</small></div>
     <nav class="tabs" aria-label="Simülasyonlar">
-      <a href="#egik-atis" data-tab="egik-atis">Eğik Atış</a>
-      <a href="#sarkac" data-tab="sarkac">Basit Sarkaç</a>
-      <a href="#girisim" data-tab="girisim">Dalga Girişimi</a>
-      <a href="#ohm" data-tab="ohm">Ohm Yasası</a>
+      <div class="grp"><span><span lang="en">AP Physics 1</span></span>
+        <a href="#egik-atis" data-tab="egik-atis">Eğik Atış</a>
+        <a href="#carpisma" data-tab="carpisma">Çarpışma</a>
+        <a href="#sarkac" data-tab="sarkac">Sarkaç</a>
+        <a href="#yay" data-tab="yay">Yay-Kütle</a>
+        <a href="#kaldirma" data-tab="kaldirma">Arşimet</a>
+      </div>
+      <div class="grp"><span>AP Precalculus</span>
+        <a href="#rasyonel" data-tab="rasyonel">Rasyonel Fonksiyon</a>
+        <a href="#cember" data-tab="cember">Birim Çember</a>
+      </div>
+      <div class="grp"><span><span lang="en">AP Physics 2</span></span>
+        <a href="#girisim" data-tab="girisim">Dalga Girişimi</a>
+        <a href="#ohm" data-tab="ohm">Ohm Yasası</a>
+      </div>
     </nav>
   </div>
 </header>
@@ -110,6 +157,7 @@ dl.read dd.big{color:var(--accent);font-weight:600}
 <!-- ============ EĞİK ATIŞ ============ -->
 <section id="sec-egik-atis" data-sec="egik-atis">
   <div class="sim-head">
+    <span class="unit"><span lang="en">AP Physics 1</span> · Ünite 1: Kinematik</span>
     <h2>Eğik Atış</h2>
     <p>Hızı, açıyı ve yer çekimini değiştir. Kesikli çizgi topun nereye düşeceğini tahmin eder; Fırlat'a basınca gerçeğini gör.</p>
   </div>
@@ -155,6 +203,7 @@ dl.read dd.big{color:var(--accent);font-weight:600}
 <!-- ============ SARKAÇ ============ -->
 <section id="sec-sarkac" data-sec="sarkac" hidden>
   <div class="sim-head">
+    <span class="unit"><span lang="en">AP Physics 1</span> · Ünite 7: Salınımlar</span>
     <h2>Basit Sarkaç</h2>
     <p>Topu fareyle ya da parmağınla tutup sürükle, bırak. İp uzunluğunu, kütleyi ve yer çekimini değiştirip periyodun neye bağlı olduğunu bul.</p>
   </div>
@@ -200,6 +249,7 @@ dl.read dd.big{color:var(--accent);font-weight:600}
 <!-- ============ GİRİŞİM ============ -->
 <section id="sec-girisim" data-sec="girisim" hidden>
   <div class="sim-head">
+    <span class="unit"><span lang="en">AP Physics 2</span> · Dalgalar (<span lang="en">AP Physics 1</span> sınavında yok)</span>
     <h2>Dalga Girişimi</h2>
     <p>İki noktasal kaynak (K₁ ve K₂) aynı anda dalga üretiyor. Sahneye dokunarak bir P noktası seç ve orada katar mı düğüm mü oluştuğunu yol farkıyla kontrol et.</p>
   </div>
@@ -244,6 +294,7 @@ dl.read dd.big{color:var(--accent);font-weight:600}
 <!-- ============ OHM YASASI ============ -->
 <section id="sec-ohm" data-sec="ohm" hidden>
   <div class="sim-head">
+    <span class="unit"><span lang="en">AP Physics 2</span> · Elektrik Devreleri (<span lang="en">AP Physics 1</span> sınavında yok)</span>
     <h2>Ohm Yasası ve Devreler</h2>
     <p>Pil gerilimini ve dirençleri değiştir, dirençleri seri ya da paralel bağla. Noktalar akımı gösterir: ne kadar hızlı akarsa akım o kadar büyüktür. Anahtara dokunarak devreyi aç ya da kapat.</p>
   </div>
@@ -286,11 +337,231 @@ dl.read dd.big{color:var(--accent);font-weight:600}
     </div>
   </div>
 </section>
+<!-- ============ YAY-KÜTLE ============ -->
+<section id="sec-yay" data-sec="yay" hidden>
+  <div class="sim-head">
+    <span class="unit"><span lang="en">AP Physics 1</span> · Ünite 7: Salınımlar</span>
+    <h2>Yay-Kütle Sistemi</h2>
+    <p>Bloğu tutup çek ve bırak. Yay sabitini, kütleyi ve genliği değiştirerek periyodun neye bağlı olduğunu bul. Alttaki grafikte konum, hız ve ivmenin birbirine göre nasıl kaydığını izle.</p>
+  </div>
+  <div class="lab">
+    <div class="stage">
+      <canvas id="sp-canvas" aria-label="Yay-kütle sahnesi"></canvas>
+      <div class="bar">
+        <button class="primary" id="sp-play">Duraklat</button>
+        <button id="sp-reset">Başa al</button>
+        <label class="check"><input type="checkbox" id="sp-slow"> Ağır çekim</label>
+        <span class="hint">Sürtünmesiz yatay yüzey. Bloğu sürükleyebilirsin.</span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="box" id="sp-controls"><h3>Ayarlar</h3></div>
+      <div class="box">
+        <h3>Ölçümler</h3>
+        <dl class="read">
+          <dt>Ölçülen periyot</dt><dd class="big" id="sp-Tm">ölçülüyor…</dd>
+          <dt>Formül: 2π√(m/k)</dt><dd id="sp-Tf">–</dd>
+          <dt>Konum (x)</dt><dd id="sp-x">–</dd>
+          <dt>Hız (v)</dt><dd id="sp-v">–</dd>
+          <dt>İvme (a)</dt><dd id="sp-a">–</dd>
+        </dl>
+        <div class="formula">Hooke yasası: F = −k·x<br>a = −(k/m)·x</div>
+      </div>
+    </div>
+  </div>
+  <div class="below">
+    <div class="box tasks"><h3>Kurcala ve keşfet</h3><ol>
+      <li>Genliği <b>0,10 m</b>'den <b>0,30 m</b>'ye çıkar. Periyot değişti mi?</li>
+      <li>Kütleyi <b>4 katına</b> çıkar (0,5 kg → 2 kg). Periyot kaç katına çıktı?</li>
+      <li>Blok tam ortadan (x = 0) geçerken hız ve ivme ne durumda? Uç noktalarda ne oluyor?</li>
+      <li>Grafikte x en büyükken v ne değerde? v grafiği x grafiğinden ne kadar kaymış?</li>
+      <li>Sürtünmeyi aç. Genlik azalırken periyot da değişiyor mu?</li>
+    </ol></div>
+    <div class="box idea"><h3>Fikir</h3>
+      <p>Geri çağırıcı kuvvet uzanımla orantılı olduğunda (F = −kx) hareket <b>basit harmonik harekettir</b>. Periyot yalnızca kütleye ve yay sabitine bağlıdır, genliğe bağlı değildir.</p>
+      <p><span class="tag">T = 2π√(m/k)</span><span class="tag">v<sub>maks</sub> = A·√(k/m)</span><span class="tag">E = ½kA²</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ÇARPIŞMA ============ -->
+<section id="sec-carpisma" data-sec="carpisma" hidden>
+  <div class="sim-head">
+    <span class="unit"><span lang="en">AP Physics 1</span> · Ünite 4: Doğrusal Momentum</span>
+    <h2>Çarpışma Rayı</h2>
+    <p>İki arabanın kütlesini, hızını ve çarpışmanın ne kadar esnek olduğunu ayarla. Başlatmadan önce "Sonra" sütununu tahmin et, sonra çarpıştır ve tahminini kontrol et.</p>
+  </div>
+  <div class="lab">
+    <div class="stage">
+      <canvas id="cl-canvas" aria-label="Çarpışma rayı sahnesi"></canvas>
+      <div class="bar">
+        <button class="primary" id="cl-go">Başlat</button>
+        <button id="cl-reset">Başa al</button>
+        <label class="check"><input type="checkbox" id="cl-slow"> Ağır çekim</label>
+        <span class="hint">Sağa doğru hız pozitif, sola doğru negatiftir.</span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="box" id="cl-controls"><h3>Ayarlar</h3></div>
+      <div class="box">
+        <h3>Önce ve sonra</h3>
+        <table class="cmp" id="cl-table"></table>
+        <div class="formula" id="cl-note"></div>
+      </div>
+    </div>
+  </div>
+  <div class="below">
+    <div class="box tasks"><h3>Kurcala ve keşfet</h3><ol>
+      <li>Kütleler eşit, e = 1, ikinci araba duruyor. Çarpışmadan sonra ne oldu?</li>
+      <li>e'yi <b>0</b> yap (yapışkan çarpışma). Toplam momentum değişti mi? Kinetik enerji ne oldu?</li>
+      <li>m₁ = 5 kg, m₂ = 0,5 kg ile çarpıştır. Sonra tersini dene.</li>
+      <li>Arabaları birbirine doğru gönder (v₂ negatif). Toplam momentum sıfır olacak şekilde ayarlayabilir misin?</li>
+      <li>F–t grafiğinin altındaki alan neye eşit? Panelde yazan itme (J) ile karşılaştır.</li>
+    </ol></div>
+    <div class="box idea"><h3>Fikir</h3>
+      <p>Sisteme dış kuvvet etki etmiyorsa <b>toplam momentum her çarpışmada korunur</b>. Kinetik enerji ise yalnızca esnek çarpışmada (e = 1) korunur; diğerlerinde bir kısmı ısıya, sese ve şekil değişimine gider.</p>
+      <p><span class="tag">p = m·v</span><span class="tag">J = F·Δt = Δp</span><span class="tag">e = −(v₂′ − v₁′)/(v₂ − v₁)</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ KALDIRMA ============ -->
+<section id="sec-kaldirma" data-sec="kaldirma" hidden>
+  <div class="sim-head">
+    <span class="unit"><span lang="en">AP Physics 1</span> · Ünite 8: Akışkanlar</span>
+    <h2>Arşimet ve Basınç</h2>
+    <p>Dinamometreye asılı bloğu sıvıya indir. Bloğu fareyle yukarı aşağı sürükleyebilirsin. Taşırma kabına akan sıvının ağırlığını kaldırma kuvvetiyle karşılaştır.</p>
+  </div>
+  <div class="lab">
+    <div class="stage">
+      <canvas id="bu-canvas" aria-label="Kaldırma kuvveti sahnesi"></canvas>
+      <div class="bar">
+        <span class="hint" style="margin-left:0">Blok 10 cm × 10 cm × 10 cm (hacmi 1 L). g = 9,81 m/s². Basınçlar yüzeye göre fazlalık (ρgh) olarak verilir.</span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="box" id="bu-controls"><h3>Ayarlar</h3></div>
+      <div class="box">
+        <h3>Kuvvetler ve basınç</h3>
+        <dl class="read">
+          <dt>Bloğun ağırlığı (W)</dt><dd id="bu-W">–</dd>
+          <dt>Dinamometre (T)</dt><dd class="big" id="bu-T">–</dd>
+          <dt>Kaldırma kuvveti (F<sub>k</sub>)</dt><dd class="big" id="bu-Fb">–</dd>
+          <dt>Taşan sıvının ağırlığı</dt><dd id="bu-cup">–</dd>
+          <dt>Üst yüzeyde basınç</dt><dd id="bu-Pt">–</dd>
+          <dt>Alt yüzeyde basınç</dt><dd id="bu-Pb">–</dd>
+        </dl>
+        <div class="verdict" id="bu-state"></div>
+        <div class="formula" id="bu-note"></div>
+      </div>
+    </div>
+  </div>
+  <div class="below">
+    <div class="box tasks"><h3>Kurcala ve keşfet</h3><ol>
+      <li>Alüminyum bloğu yavaşça suya indir. Dinamometrenin gösterdiği değer neden azalıyor?</li>
+      <li>Blok tamamen battıktan sonra daha da derine indir. Kaldırma kuvveti değişti mi? Basınçlar değişti mi?</li>
+      <li>Taşan sıvının ağırlığını kaldırma kuvvetiyle karşılaştır. Ne fark ettin?</li>
+      <li>Tahta bloğu suya bırak. Bloğun yüzde kaçı batıyor? Yoğunluk oranıyla karşılaştır.</li>
+      <li>Sıvıyı <b>cıva</b> yap ve demir bloğu indir. Ne oldu? Neden?</li>
+    </ol></div>
+    <div class="box idea"><h3>Fikir</h3>
+      <p>Sıvı içindeki basınç derinlikle artar. Bloğun alt yüzüne üst yüzünden daha büyük basınç etki eder; bu basınç farkı yukarı doğru net bir kuvvet oluşturur: <b>kaldırma kuvveti</b>.</p>
+      <p>Arşimet ilkesi: kaldırma kuvveti, cismin yerini değiştirdiği sıvının ağırlığına eşittir.</p>
+      <p><span class="tag">P = P₀ + ρgh</span><span class="tag">F<sub>k</sub> = ρ<sub>sıvı</sub>·V<sub>batan</sub>·g</span><span class="tag">F<sub>k</sub> = (P<sub>alt</sub> − P<sub>üst</sub>)·A</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BİRİM ÇEMBER ============ -->
+<section id="sec-cember" data-sec="cember" hidden>
+  <div class="sim-head">
+    <span class="unit">AP Precalculus · Ünite 3: Trigonometrik Fonksiyonlar</span>
+    <h2>Birim Çember ve Dönme Dolap</h2>
+    <p>Çember üzerindeki noktayı sürükle; sinüs, kosinüs ve tanjant grafiğinin çemberden nasıl doğduğunu gör. "Dönme dolap" moduna geçip sinüzoidal bir model kur.</p>
+  </div>
+  <div class="lab">
+    <div class="stage">
+      <canvas id="uc-canvas" aria-label="Birim çember sahnesi"></canvas>
+      <div class="bar">
+        <button class="primary" id="uc-play">Döndür</button>
+        <span class="hint" id="uc-hint">Noktayı çember üzerinde sürükleyebilirsin.</span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="box" id="uc-controls"><h3>Ayarlar</h3></div>
+      <div class="box">
+        <h3>Değerler</h3>
+        <dl class="read" id="uc-read"></dl>
+        <div class="formula" id="uc-formula"></div>
+      </div>
+    </div>
+  </div>
+  <div class="below">
+    <div class="box tasks"><h3>Kurcala ve keşfet</h3><ol>
+      <li>Noktayı 30°, 45° ve 60°'ye getir. sin ve cos değerlerini tam (köklü) hâlleriyle not et.</li>
+      <li>Hangi bölgede (quadrant) sin pozitif, cos negatif oluyor?</li>
+      <li>Tanjantı seç ve noktayı 90°'ye yaklaştır. Grafikte ne oluyor?</li>
+      <li>Dönme dolap modunda yarıçapı iki katına çıkar. Denklemde hangi sayı değişti?</li>
+      <li>Periyodu 60 s yap. Kabin 15. saniyede hangi yükseklikte? Grafikten kontrol et.</li>
+    </ol></div>
+    <div class="box idea"><h3>Fikir</h3>
+      <p>Birim çember üzerinde θ açısındaki noktanın koordinatları <b>(cos θ, sin θ)</b>'dır. Nokta dönerken yüksekliği sinüs grafiğini çizer.</p>
+      <p>Dönme dolaptaki kabin de bir çember üzerinde döner. Yüksekliği h(t) = D − r·cos(2πt/P) gibi bir <b>sinüzoidal fonksiyonla</b> modellenir: r genlik (amplitude), D orta çizgi (midline), P periyottur.</p>
+      <p><span class="tag">sin²θ + cos²θ = 1</span><span class="tag">tan θ = sin θ / cos θ</span><span class="tag">b = 2π / P</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RASYONEL ============ -->
+<section id="sec-rasyonel" data-sec="rasyonel" hidden>
+  <div class="sim-head">
+    <span class="unit">AP Precalculus · Ünite 1: Polinom ve Rasyonel Fonksiyonlar</span>
+    <h2>Rasyonel Fonksiyon Laboratuvarı</h2>
+    <p>Pay ve paydaya çarpan ekle, köklerini sürükle. Sıfırlar, dikey asimptotlar, delikler ve yatay ya da eğik asimptot anında güncellenir.</p>
+  </div>
+  <div class="lab">
+    <div class="stage">
+      <canvas id="ra-canvas" aria-label="Rasyonel fonksiyon grafiği"></canvas>
+      <div class="bar">
+        <span class="hint" style="margin-left:0">Alttaki şeritte ● pay köklerini, ■ payda köklerini sürükleyebilirsin. Kökler 0,5'lik adımlarla yerleşir.</span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="box" id="ra-controls"><h3>Fonksiyon</h3></div>
+      <div class="box">
+        <h3>Özellikler</h3>
+        <div class="formula" id="ra-f" style="margin:0 0 10px;color:var(--ink)"></div>
+        <dl class="read">
+          <dt>Sıfırlar (zeros)</dt><dd id="ra-zero">–</dd>
+          <dt>Dikey asimptot</dt><dd id="ra-va">–</dd>
+          <dt>Delik (hole)</dt><dd id="ra-hole">–</dd>
+          <dt id="ra-ha-l">Yatay asimptot</dt><dd id="ra-ha">–</dd>
+          <dt>y-kesişimi</dt><dd id="ra-y0">–</dd>
+          <dt>Tanım kümesi</dt><dd id="ra-dom">–</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="below">
+    <div class="box tasks"><h3>Kurcala ve keşfet</h3><ol>
+      <li>Paydaki bir kökü paydadaki bir köke sürükle. Dikey asimptot nereye gitti? Grafikte ne kaldı?</li>
+      <li>Paya bir çarpan daha ekle (pay derecesi = payda derecesi + 1). Yatay asimptot neye dönüştü?</li>
+      <li>Paydaya aynı kökü iki kez koy, örneğin (x − 1)². Asimptotun iki yanında grafik nasıl davranıyor?</li>
+      <li>Paya aynı kökü iki kez koy. Grafik x eksenini kesiyor mu, teğet mi geçiyor?</li>
+      <li>a'yı negatif yap. Grafik nasıl değişti?</li>
+    </ol></div>
+    <div class="box idea"><h3>Fikir</h3>
+      <p>Paydanın sıfır olduğu yerlerde fonksiyon tanımsızdır. Bu kök payda da varsa sadeleşir ve grafikte bir <b>delik</b> kalır; sadeleşmezse orada bir <b>dikey asimptot</b> oluşur.</p>
+      <p>Uç davranışı (end behavior) derecelerin karşılaştırması belirler: pay derecesi küçükse y = 0, eşitse y = baş katsayıların oranı, bir fazlaysa eğik (slant) asimptot.</p>
+    </div>
+  </div>
+</section>
 </main>
 
 <script>
 (() => {
 /* ---------- ortak yardımcılar ---------- */
+document.documentElement.lang = 'tr';
 const $ = (id) => document.getElementById(id);
 const fmt = (v, d = 1) => v.toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const DEG = Math.PI / 180;
@@ -884,8 +1155,992 @@ const OH = (() => {
   return { draw };
 })();
 
+/* ======================================================
+   5) YAY-KÜTLE
+   ====================================================== */
+const SPR = (() => {
+  const p = { k: 40, m: 1, A: 0.2, b: 0 };
+  const show = { x: true, v: true, a: true };
+  const cv = $('sp-canvas'), box = $('sp-controls');
+  let x, v, t, lastCross, periods, trace, running = true, drag = false, slow = false, last = null, geo = {};
+  const updF = () => { $('sp-Tf').textContent = fmt(2 * Math.PI * Math.sqrt(p.m / p.k), 3) + ' s'; };
+  const remeasure = () => { lastCross = null; periods = []; $('sp-Tm').textContent = 'ölçülüyor…'; updF(); };
+  function reset() { x = p.A; v = 0; t = 0; trace = []; remeasure(); }
+
+  addSlider(box, { id: 'sp-k', label: 'Yay sabiti (k)', min: 5, max: 100, step: 1, value: p.k, unit: 'N/m', dec: 0 }, val => { p.k = val; remeasure(); });
+  addSlider(box, { id: 'sp-m', label: 'Kütle (m)', min: 0.2, max: 5, step: 0.1, value: p.m, unit: 'kg' }, val => { p.m = val; remeasure(); });
+  addSlider(box, { id: 'sp-A', label: 'Genlik (A)', min: 0.05, max: 0.4, step: 0.01, value: p.A, unit: 'm', dec: 2 }, val => { p.A = val; reset(); });
+  addSlider(box, { id: 'sp-b', label: 'Sürtünme', min: 0, max: 1, step: 0.05, value: p.b, unit: '1/s', dec: 2 }, val => { p.b = val; remeasure(); });
+  const ck = document.createElement('div'); ck.className = 'ctl';
+  ck.innerHTML = '<div class="row"><label>Grafikte göster</label></div><div style="display:flex;gap:14px;flex-wrap:wrap">' +
+    '<label class="check"><input type="checkbox" id="sp-gx" checked> x</label>' +
+    '<label class="check"><input type="checkbox" id="sp-gv" checked> v</label>' +
+    '<label class="check"><input type="checkbox" id="sp-ga" checked> a</label></div>';
+  box.appendChild(ck);
+  ['x', 'v', 'a'].forEach(n => $('sp-g' + n).addEventListener('change', e => { show[n] = e.target.checked; }));
+  reset();
+
+  $('sp-play').addEventListener('click', e => { running = !running; e.target.textContent = running ? 'Duraklat' : 'Devam et'; });
+  $('sp-reset').addEventListener('click', reset);
+  $('sp-slow').addEventListener('change', e => { slow = e.target.checked; });
+
+  const acc = (xx, vv) => -(p.k / p.m) * xx - p.b * vv;
+  function step(dt) {
+    const k1x = v, k1v = acc(x, v);
+    const k2x = v + k1v * dt / 2, k2v = acc(x + k1x * dt / 2, v + k1v * dt / 2);
+    const k3x = v + k2v * dt / 2, k3v = acc(x + k2x * dt / 2, v + k2v * dt / 2);
+    const k4x = v + k3v * dt, k4v = acc(x + k3x * dt, v + k3v * dt);
+    const prev = x;
+    x += dt / 6 * (k1x + 2 * k2x + 2 * k3x + k4x); v += dt / 6 * (k1v + 2 * k2v + 2 * k3v + k4v); t += dt;
+    if (prev < 0 && x >= 0) {
+      const tc = t - dt * x / (x - prev);
+      if (lastCross !== null) { periods.push(tc - lastCross); if (periods.length > 4) periods.shift();
+        $('sp-Tm').textContent = fmt(periods.reduce((a, b) => a + b) / periods.length, 3) + ' s'; }
+      lastCross = tc;
+    }
+  }
+  function pos(e) { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  cv.addEventListener('pointerdown', e => {
+    const [px, py] = pos(e);
+    const bx = geo.X0 + x * geo.s;
+    if (Math.abs(px - bx) < geo.bw / 2 + 14 && py > geo.floorY - geo.bw - 14 && py < geo.floorY + 10) { drag = true; cv.setPointerCapture(e.pointerId); }
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!drag) return; const [px] = pos(e);
+    x = Math.max(-0.45, Math.min(0.45, (px - geo.X0) / geo.s)); v = 0;
+  });
+  const up = () => { if (drag) { drag = false; t = 0; trace = []; remeasure(); } };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+
+  function spring(ctx, x1, x2, y, coils, amp) {
+    const lead = 10, L = x2 - x1 - 2 * lead;
+    ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x1 + lead, y);
+    for (let i = 1; i <= coils * 2; i++) ctx.lineTo(x1 + lead + L * (i - 0.5) / (coils * 2), y + (i % 2 ? -amp : amp));
+    ctx.lineTo(x2 - lead, y); ctx.lineTo(x2, y); ctx.stroke();
+  }
+
+  function draw(now) {
+    const dtReal = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
+    if (running && !drag) { const total = dtReal * (slow ? 0.25 : 1), n = Math.max(1, Math.ceil(total / 0.001)); for (let i = 0; i < n; i++) step(total / n); }
+    if (!drag && running) { trace.push([t, x, v, acc(x, v)]); while (trace.length && t - trace[0][0] > 8) trace.shift(); }
+
+    const { ctx, w, h } = fitCanvas(cv);
+    ctx.fillStyle = C.surface; ctx.fillRect(0, 0, w, h);
+    const plotH = Math.min(150, h * 0.34), topH = h - plotH;
+    const barsW = w < 520 ? 0 : 110;
+    const X0 = 30 + (w - barsW - 30) * 0.52;
+    const s = Math.min((X0 - 40) / 0.5, (w - barsW - X0 - 50) / 0.45);
+    const floorY = topH * 0.66;
+    const bw = 30 + Math.cbrt(p.m) * 16;
+    geo = { X0, s, floorY, bw };
+    const xw = X0 - 0.5 * s, bx = X0 + x * s;
+
+    // duvar ve zemin
+    ctx.fillStyle = C.line; ctx.fillRect(xw - 14, floorY - 110, 14, 110);
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(xw - 14, floorY); ctx.lineTo(w - barsW - 10, floorY); ctx.stroke();
+    // denge ve ±A işaretleri
+    ctx.font = MONO; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    [[0, 'x = 0', C.ink], [p.A, '+A', C.muted], [-p.A, '−A', C.muted]].forEach(([xx, lab, col]) => {
+      ctx.setLineDash([4, 4]); ctx.strokeStyle = col; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(X0 + xx * s, floorY - bw - 40); ctx.lineTo(X0 + xx * s, floorY + 14); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = col; ctx.fillText(lab, X0 + xx * s, floorY + 18);
+    });
+    // yay
+    ctx.strokeStyle = C.muted; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+    spring(ctx, xw, bx - bw / 2, floorY - bw / 2, 14, Math.min(14, bw * 0.3));
+    // blok
+    ctx.fillStyle = drag ? C.accent2 : C.accent; ctx.fillRect(bx - bw / 2, floorY - bw, bw, bw);
+    ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(`${fmt(p.m)} kg`, bx, floorY - bw / 2);
+    // vektörler
+    const a = acc(x, v);
+    ctx.textAlign = 'left';
+    const vy = floorY - bw - 16, ay = floorY - bw - 34;
+    arrow(ctx, bx, vy, bx + v * 60, vy, C.accent2); ctx.fillStyle = C.accent2; if (Math.abs(v * 60) > 4) ctx.fillText('v', bx + v * 60 + (v > 0 ? 6 : -14), vy);
+    arrow(ctx, bx, ay, bx + a * 6, ay, C.ink); ctx.fillStyle = C.ink; if (Math.abs(a * 6) > 4) ctx.fillText('a', bx + a * 6 + (a > 0 ? 6 : -14), ay);
+    ctx.fillStyle = C.muted; ctx.textBaseline = 'top'; ctx.fillText(`k = ${p.k} N/m`, 14, 12);
+
+    // enerji çubukları
+    if (barsW) {
+      const KE = 0.5 * p.m * v * v, PE = 0.5 * p.k * x * x, E0 = Math.max(0.5 * p.k * Math.max(p.A, Math.abs(x)) ** 2, KE + PE, 1e-6);
+      const bh = Math.min(140, topH - 70), bx0 = w - 104, by0 = 34 + bh;
+      [['KE', KE, C.accent2], ['PE', PE, C.accent], ['Top.', KE + PE, C.ink]].forEach(([lab, val, col], i) => {
+        const xx = bx0 + i * 30;
+        ctx.fillStyle = C.grid; ctx.fillRect(xx, by0 - bh, 18, bh);
+        ctx.fillStyle = col; const hh = bh * Math.min(1, val / E0); ctx.fillRect(xx, by0 - hh, 18, hh);
+        ctx.fillStyle = C.muted; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(lab, xx + 9, by0 + 6);
+      });
+      ctx.textAlign = 'right'; ctx.fillText(`${fmt(KE + PE, 3)} J`, w - 14, 12);
+    }
+
+    // x, v, a grafiği
+    const gy = topH, gh = plotH, mid = gy + gh / 2, amp = gh / 2 - 16;
+    ctx.fillStyle = C.sunk; ctx.fillRect(0, gy, w, gh);
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+    ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(14, mid); ctx.lineTo(w - 10, mid); ctx.stroke();
+    ctx.font = MONO; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    let lx = 14;
+    [['x(t)', C.ink, 'x'], ['v(t)', C.accent2, 'v'], ['a(t)', C.accent, 'a']].forEach(([lab, col, n]) => {
+      if (!show[n]) return; ctx.fillStyle = col; ctx.fillText(lab, lx, gy + 6); lx += 50;
+    });
+    ctx.fillStyle = C.muted; ctx.textAlign = 'right'; ctx.fillText('son 8 s · her eğri kendi en büyük değerine göre ölçekli', w - 12, gy + 6);
+    if (trace.length > 1) {
+      const om = Math.sqrt(p.k / p.m), A0 = Math.max(p.A, 0.01);
+      const scl = { 1: A0, 2: A0 * om, 3: A0 * om * om };
+      const t1 = trace[trace.length - 1][0], X = tt => 14 + (w - 24) * (1 - (t1 - tt) / 8);
+      [[1, C.ink, 'x'], [2, C.accent2, 'v'], [3, C.accent, 'a']].forEach(([idx, col, n]) => {
+        if (!show[n]) return;
+        ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath();
+        trace.forEach((r, i) => { const yy = Math.max(gy + 2, Math.min(gy + gh - 2, mid - r[idx] / scl[idx] * amp)); i ? ctx.lineTo(X(r[0]), yy) : ctx.moveTo(X(r[0]), yy); });
+        ctx.stroke();
+      });
+    }
+    $('sp-x').textContent = fmt(x, 3) + ' m';
+    $('sp-v').textContent = fmt(v, 3) + ' m/s';
+    $('sp-a').textContent = fmt(a, 2) + ' m/s²';
+  }
+  return { draw };
+})();
+
+/* ======================================================
+   6) ÇARPIŞMA RAYI
+   ====================================================== */
+const COL = (() => {
+  const p = { m1: 1, m2: 1, v1: 2, v2: 0, e: 1 };
+  const TR = 4, CW = 0.36, TAU = 0.06;
+  const cv = $('cl-canvas'), box = $('cl-controls');
+  let x1, x2, u1, u2, running, collided, after, J, msg, slow = false, last = null, ended;
+
+  const sl = {};
+  sl.m1 = addSlider(box, { id: 'cl-m1', label: 'Kütle m₁ (mavi)', min: 0.5, max: 5, step: 0.5, value: p.m1, unit: 'kg' }, v => { p.m1 = v; reset(); });
+  sl.v1 = addSlider(box, { id: 'cl-v1', label: 'Hız v₁', min: -4, max: 4, step: 0.5, value: p.v1, unit: 'm/s' }, v => { p.v1 = v; reset(); });
+  sl.m2 = addSlider(box, { id: 'cl-m2', label: 'Kütle m₂ (turuncu)', min: 0.5, max: 5, step: 0.5, value: p.m2, unit: 'kg' }, v => { p.m2 = v; reset(); });
+  sl.v2 = addSlider(box, { id: 'cl-v2', label: 'Hız v₂', min: -4, max: 4, step: 0.5, value: p.v2, unit: 'm/s' }, v => { p.v2 = v; reset(); });
+  addSlider(box, { id: 'cl-e', label: 'Esneklik (e)', min: 0, max: 1, step: 0.05, value: p.e, dec: 2 }, v => { p.e = v; reset(); });
+  const hint = document.createElement('div'); hint.className = 'formula';
+  hint.innerHTML = 'e = 1: tam esnek (bilardo topu)<br>e = 0: tam esnek olmayan, arabalar yapışır';
+  box.appendChild(hint);
+
+  function reset() {
+    x1 = 0.9; x2 = 2.6; u1 = p.v1; u2 = p.v2; running = false; collided = false; after = null; J = 0; ended = false;
+    msg = p.v1 <= p.v2 ? 'Arabalar birbirine yaklaşmıyor, çarpışma olmayacak.' : '';
+    $('cl-go').textContent = 'Başlat'; table();
+  }
+  const P = (a, b) => p.m1 * a + p.m2 * b, K = (a, b) => 0.5 * p.m1 * a * a + 0.5 * p.m2 * b * b;
+  function table() {
+    const b = [p.v1, p.v2], a = after;
+    const c = (v, d = 2) => a ? fmt(v, d) : '?';
+    $('cl-table').innerHTML = `<thead><tr><th></th><th>Önce</th><th>Sonra</th></tr></thead><tbody>
+      <tr><th>v₁ (m/s)</th><td>${fmt(b[0], 2)}</td><td>${a ? fmt(a[0], 2) : '?'}</td></tr>
+      <tr><th>v₂ (m/s)</th><td>${fmt(b[1], 2)}</td><td>${a ? fmt(a[1], 2) : '?'}</td></tr>
+      <tr><th>p<sub>toplam</sub> (kg·m/s)</th><td>${fmt(P(b[0], b[1]), 2)}</td><td>${a ? fmt(P(a[0], a[1]), 2) : '?'}</td></tr>
+      <tr><th>KE<sub>toplam</sub> (J)</th><td>${fmt(K(b[0], b[1]), 2)}</td><td>${a ? fmt(K(a[0], a[1]), 2) : '?'}</td></tr></tbody>`;
+    const lost = a ? K(b[0], b[1]) - K(a[0], a[1]) : 0;
+    $('cl-note').innerHTML = msg ? msg : !a ? 'Önce "Sonra" sütununu tahmin et, sonra Başlat\'a bas.' :
+      `İtme (J) = Δp₂ = ${fmt(J, 2)} N·s<br>Isıya ve sese giden enerji: ${fmt(Math.max(0, lost), 2)} J`;
+    void c;
+  }
+  reset();
+  $('cl-go').addEventListener('click', e => {
+    if (ended) reset();
+    running = !running; e.target.textContent = running ? 'Duraklat' : 'Devam et';
+  });
+  $('cl-reset').addEventListener('click', reset);
+  $('cl-slow').addEventListener('change', e => { slow = e.target.checked; });
+
+  let colT = 0;
+  function update(dt) {
+    x1 += u1 * dt; x2 += u2 * dt;
+    if (!collided && x2 - x1 <= CW && u1 > u2) {
+      const m1 = p.m1, m2 = p.m2, e = p.e, pt = m1 * u1 + m2 * u2;
+      const n1 = (pt - m2 * e * (u1 - u2)) / (m1 + m2), n2 = (pt + m1 * e * (u1 - u2)) / (m1 + m2);
+      J = m2 * (n2 - u2); u1 = n1; u2 = n2; collided = true; after = [n1, n2]; colT = 0;
+      x1 = Math.min(x1, x2 - CW); table();
+    }
+    if (collided && p.e === 0) x1 = x2 - CW;
+    if (x1 - CW / 2 <= 0 || x2 + CW / 2 >= TR || x1 + CW / 2 > TR || x2 - CW / 2 < 0) {
+      x1 = Math.max(CW / 2, Math.min(TR - CW / 2, x1)); x2 = Math.max(CW / 2, Math.min(TR - CW / 2, x2));
+      running = false; ended = true; $('cl-go').textContent = 'Yeniden başlat';
+    }
+  }
+
+  function bars(ctx, x, y, w, h, title, groups, unit) {
+    ctx.fillStyle = C.muted; ctx.font = MONO; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(title, x, y);
+    const top = y + 22, bot = y + h - 20;
+    let mx = 0.1; groups.forEach(g => g.vals.forEach(v => { if (v !== null) mx = Math.max(mx, Math.abs(v[0])); }));
+    const hasNeg = groups.some(g => g.vals.some(v => v && v[0] < 0));
+    const zero = hasNeg ? (top + bot) / 2 : bot, sc = (hasNeg ? (bot - top) / 2 : bot - top) / mx;
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, zero); ctx.lineTo(x + w, zero); ctx.stroke();
+    const gw = w / groups.length;
+    groups.forEach((g, gi) => {
+      const n = g.vals.length, bw = Math.min(22, (gw - 16) / n - 4);
+      const gx = x + gi * gw + (gw - n * (bw + 4)) / 2;
+      g.vals.forEach((v, i) => {
+        const bx = gx + i * (bw + 4);
+        if (v === null) { ctx.fillStyle = C.muted; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText('?', bx + bw / 2, zero - 4); return; }
+        const hh = v[0] * sc; ctx.fillStyle = v[1]; ctx.fillRect(bx, hh >= 0 ? zero - hh : zero, bw, Math.abs(hh));
+      });
+      ctx.fillStyle = C.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(g.label, x + gi * gw + gw / 2, bot + 4);
+    });
+    void unit;
+  }
+
+  function draw(now) {
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
+    if (running) { const tot = dt * (slow ? 0.2 : 0.6), n = Math.ceil(tot / 0.002); for (let i = 0; i < n && running; i++) update(tot / n); }
+    if (collided) colT += dt;
+    const { ctx, w, h } = fitCanvas(cv);
+    ctx.fillStyle = C.surface; ctx.fillRect(0, 0, w, h);
+    const ox = 20, s = (w - 40) / TR, railY = Math.min(h * 0.4, 190);
+    // ray
+    ctx.fillStyle = C.line; ctx.fillRect(ox, railY + 12, TR * s, 6);
+    ctx.fillRect(ox - 6, railY - 18, 6, 36); ctx.fillRect(ox + TR * s, railY - 18, 6, 36);
+    ctx.font = MONO; ctx.fillStyle = C.muted; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (let m = 0; m <= TR; m++) ctx.fillText(m + ' m', ox + m * s, railY + 24);
+    // arabalar
+    [[x1, p.m1, u1, C.accent2, '1'], [x2, p.m2, u2, C.accent, '2']].forEach(([xc, m, u, col, id]) => {
+      const ch = 22 + m * 5, X = ox + (xc - CW / 2) * s, W = CW * s;
+      ctx.fillStyle = col; ctx.fillRect(X, railY - ch + 6, W, ch);
+      ctx.fillStyle = C.ink; [0.25, 0.75].forEach(f => { ctx.beginPath(); ctx.arc(X + W * f, railY + 9, 5, 0, Math.PI * 2); ctx.fill(); });
+      ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(W > 54 ? `${fmt(m)} kg` : fmt(m), X + W / 2, railY - ch / 2 + 6);
+      const ay = railY - ch - 10;
+      arrow(ctx, X + W / 2, ay, X + W / 2 + u * 28, ay, col, 2.5);
+      ctx.fillStyle = C.ink; ctx.textBaseline = 'bottom'; ctx.fillText(`v${id === '1' ? '₁' : '₂'} = ${fmt(u, 2)}`, X + W / 2, ay - 8);
+    });
+
+    // alt paneller
+    const py = railY + 56, ph = h - py - 10;
+    if (ph > 90) {
+      const narrow = w < 560, pw = narrow ? w / 2 - 20 : w / 3 - 24;
+      const a = after;
+      bars(ctx, 16, py, pw, ph, 'Momentum (kg·m/s)', [
+        { label: 'Önce', vals: [[p.m1 * p.v1, C.accent2], [p.m2 * p.v2, C.accent], [P(p.v1, p.v2), C.ink]] },
+        { label: 'Sonra', vals: a ? [[p.m1 * a[0], C.accent2], [p.m2 * a[1], C.accent], [P(a[0], a[1]), C.ink]] : [null, null, null] }]);
+      bars(ctx, 16 + pw + 30, py, pw, ph, 'Kinetik enerji (J)', [
+        { label: 'Önce', vals: [[K(p.v1, p.v2), C.ink]] },
+        { label: 'Sonra', vals: a ? [[K(a[0], a[1]), C.ink]] : [null] }]);
+      if (!narrow) {
+        const gx = 16 + 2 * (pw + 30), gw = pw, top = py + 22, bot = py + ph - 20;
+        ctx.fillStyle = C.muted; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('m₂\'ye etki eden kuvvet F(t)', gx, py);
+        ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(gx, top); ctx.lineTo(gx, bot); ctx.lineTo(gx + gw, bot); ctx.stroke();
+        ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText('t', gx + gw, bot - 2);
+        if (a && Math.abs(J) > 1e-9) {
+          const Fmax = Math.PI * J / (2 * TAU), x0 = gx + gw * 0.25, x1p = gx + gw * 0.75;
+          const prog = Math.min(1, colT / 0.6), Fs = (bot - top - 16) / Math.abs(Fmax);
+          ctx.fillStyle = C.accent; ctx.globalAlpha = 0.25; ctx.beginPath(); ctx.moveTo(x0, bot);
+          for (let i = 0; i <= 60 * prog; i++) { const u = i / 60; ctx.lineTo(x0 + (x1p - x0) * u, bot - Math.abs(Fmax) * Math.sin(Math.PI * u) * Fs); }
+          ctx.lineTo(x0 + (x1p - x0) * prog, bot); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+          ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.beginPath();
+          for (let i = 0; i <= 60 * prog; i++) { const u = i / 60, X = x0 + (x1p - x0) * u, Y = bot - Math.abs(Fmax) * Math.sin(Math.PI * u) * Fs; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }
+          ctx.stroke();
+          ctx.fillStyle = C.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(`alan = J = ${fmt(Math.abs(J), 2)} N·s`, (x0 + x1p) / 2, bot - (bot - top) * 0.35);
+          ctx.fillStyle = C.muted; ctx.textBaseline = 'bottom'; ctx.fillText('(çarpışma süresi temsilî)', gx + gw / 2, bot + 18);
+        } else {
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = C.muted;
+          ctx.fillText('çarpışma bekleniyor', gx + gw / 2, (top + bot) / 2);
+        }
+      }
+    }
+    if (msg) { ctx.fillStyle = C.bad; ctx.font = MONO; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(msg, 16, 12); }
+  }
+  return { draw };
+})();
+
+/* ======================================================
+   7) ARŞİMET VE BASINÇ
+   ====================================================== */
+const BUO = (() => {
+  const MATS = [['Mantar', 240], ['Tahta (çam)', 500], ['Buz', 917], ['Alüminyum', 2700], ['Demir', 7870]];
+  const LIQS = [['Su', 1000], ['Deniz suyu', 1030], ['Zeytinyağı', 920], ['Gliserin', 1260], ['Cıva', 13600]];
+  const p = { mat: 3, liq: 0, d: 0 };
+  const G = 9.81, A = 0.1, AR = 0.01, V = 0.001, DEPTH = 0.3;
+  const cv = $('bu-canvas'), box = $('bu-controls');
+  let geo = {};
+
+  const mk = (id, label, list, val, on) => {
+    const wrap = document.createElement('div'); wrap.className = 'ctl';
+    wrap.innerHTML = `<div class="row"><label for="${id}">${label}</label><output id="${id}-out"></output></div>
+      <select id="${id}">${list.map((m, i) => `<option value="${i}"${i === val ? ' selected' : ''}>${m[0]}</option>`).join('')}</select>`;
+    box.appendChild(wrap);
+    const sel = wrap.querySelector('select'), out = wrap.querySelector('output');
+    const sh = () => { out.textContent = 'ρ = ' + fmt(list[sel.value][1], 0) + ' kg/m³'; };
+    sel.addEventListener('change', () => { sh(); on(+sel.value); }); sh();
+  };
+  mk('bu-mat', 'Bloğun maddesi', MATS, p.mat, v => { p.mat = v; });
+  mk('bu-liq', 'Sıvı', LIQS, p.liq, v => { p.liq = v; });
+  const dIn = addSlider(box, { id: 'bu-d', label: 'Alt yüzeyin derinliği', min: -5, max: 20, step: 0.5, value: 0, unit: 'cm' }, v => { p.d = v / 100; });
+  const setD = v => { p.d = v; dIn.value = Math.round(v * 200) / 2; dIn.dispatchEvent(new Event('input')); };
+
+  function solve() {
+    const rb = MATS[p.mat][1], rl = LIQS[p.liq][1], W = rb * V * G;
+    let d = p.d, floating = false;
+    const heq = rb / rl * A;
+    if (rb < rl && d > heq) { d = heq; floating = true; }
+    const sub = Math.max(0, Math.min(A, d));
+    const Fb = rl * AR * sub * G;
+    const T = floating ? 0 : Math.max(0, W - Fb);
+    const Pt = rl * G * Math.max(0, d - A), Pb = rl * G * Math.max(0, d);
+    return { rb, rl, W, d, floating, sub, Fb, T, Pt, Pb, heq };
+  }
+  let drag = false, dragOff = 0;
+  cv.addEventListener('pointerdown', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    if (Math.abs(x - geo.bx) < geo.bs / 2 + 10 && y > geo.btop - 10 && y < geo.btop + geo.bs + 10) { drag = true; dragOff = y - geo.btop; cv.setPointerCapture(e.pointerId); }
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!drag) return; const r = cv.getBoundingClientRect(), y = e.clientY - r.top;
+    const bottomY = y - dragOff + geo.bs; setD(Math.max(-0.05, Math.min(0.2, (bottomY - geo.surf) / geo.s)));
+  });
+  cv.addEventListener('pointerup', () => drag = false); cv.addEventListener('pointercancel', () => drag = false);
+
+  function draw() {
+    const S = solve();
+    const { ctx, w, h } = fitCanvas(cv);
+    ctx.fillStyle = C.surface; ctx.fillRect(0, 0, w, h);
+    const s = Math.min((h - 110) / 0.45, (w * 0.5) / 0.34);
+    const bkW = 0.3 * s, bkL = Math.max(20, w * 0.42 - bkW / 2), bkR = bkL + bkW;
+    const surf = h - 20 - DEPTH * s, bottom = h - 20;
+    const bs = A * s, bx = (bkL + bkR) / 2, btop = surf + S.d * s - bs;
+    geo = { s, surf, bx, bs, btop };
+    // sıvı
+    ctx.fillStyle = C.accent2; ctx.globalAlpha = 0.18; ctx.fillRect(bkL, surf, bkW, bottom - surf); ctx.globalAlpha = 1;
+    ctx.strokeStyle = C.accent2; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(bkL, surf); ctx.lineTo(bkR, surf); ctx.stroke();
+    // derinlik ölçeği
+    ctx.font = MONO; ctx.fillStyle = C.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (let c = 0; c <= 30; c += 5) { const y = surf + c / 100 * s; ctx.fillRect(bkL - 8, y, 6, 1); ctx.fillText(c + ' cm', bkL - 12, y); }
+    // kap
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(bkL, surf - 30); ctx.lineTo(bkL, bottom); ctx.lineTo(bkR, bottom); ctx.lineTo(bkR, surf); ctx.lineTo(bkR + 26, surf + 10); ctx.stroke();
+    // taşırma kabı
+    const cupL = bkR + 36, cupW = Math.min(90, w - cupL - 70), cupT = surf + 40, cupB = bottom;
+    const vd = AR * S.sub, maxV = 0.001, cupH = (cupB - cupT) * vd / maxV;
+    ctx.fillStyle = C.accent2; ctx.globalAlpha = 0.3; ctx.fillRect(cupL, cupB - cupH, cupW, cupH); ctx.globalAlpha = 1;
+    if (S.sub > 0 && cupW > 20) { ctx.strokeStyle = C.accent2; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(bkR + 26, surf + 10); ctx.quadraticCurveTo(cupL + 10, surf + 14, cupL + 14, cupB - cupH); ctx.stroke(); }
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cupL, cupT); ctx.lineTo(cupL, cupB); ctx.lineTo(cupL + cupW, cupB); ctx.lineTo(cupL + cupW, cupT); ctx.stroke();
+    ctx.fillStyle = C.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    ctx.fillText('taşan', cupL + cupW / 2, cupT - 18); ctx.fillText(`${fmt(S.Fb, 2)} N`, cupL + cupW / 2, cupT - 4);
+
+    // dinamometre
+    const dmX = bx, dmT = 14, dmH = 60;
+    ctx.fillStyle = C.line; ctx.fillRect(bx - 70, 6, 140, 6);
+    ctx.fillStyle = C.sunk; ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
+    ctx.fillRect(dmX - 16, dmT, 32, dmH); ctx.strokeRect(dmX - 16, dmT, 32, dmH);
+    const frac = Math.min(1, S.T / (MATS[4][1] * V * G));
+    ctx.fillStyle = C.accent; ctx.fillRect(dmX - 12, dmT + 4 + (dmH - 8) * frac - 2, 24, 4);
+    ctx.fillStyle = C.ink; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = MONO;
+    ctx.fillText(`${fmt(S.T, 2)} N`, dmX + 24, dmT + dmH / 2);
+    ctx.fillStyle = C.muted; ctx.fillText('dinamometre', dmX + 24, dmT + dmH / 2 + 16);
+    // ip
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5;
+    if (S.floating) { ctx.setLineDash([3, 4]); ctx.strokeStyle = C.muted; }
+    ctx.beginPath(); ctx.moveTo(dmX, dmT + dmH);
+    S.floating ? ctx.quadraticCurveTo(dmX + 30, (dmT + dmH + btop) / 2, dmX, btop) : ctx.lineTo(dmX, btop);
+    ctx.stroke(); ctx.setLineDash([]);
+    // blok
+    ctx.fillStyle = C.ink; ctx.globalAlpha = 0.12 + 0.6 * Math.min(1, S.rb / 8000); ctx.fillRect(bx - bs / 2, btop, bs, bs); ctx.globalAlpha = 1;
+    ctx.strokeStyle = drag ? C.accent2 : C.ink; ctx.lineWidth = 2; ctx.strokeRect(bx - bs / 2, btop, bs, bs);
+    // basınç okları (üst ve alt yüz)
+    const pk = 40 / (LIQS[4][1] * G * 0.3);
+    if (S.Pt > 0) for (let i = -1; i <= 1; i++) arrow(ctx, bx + i * bs / 3, btop - 4 - Math.max(6, S.Pt * pk * 3), bx + i * bs / 3, btop - 3, C.muted, 1.2);
+    if (S.Pb > 0) for (let i = -1; i <= 1; i++) arrow(ctx, bx + i * bs / 3, btop + bs + 4 + Math.max(6, S.Pb * pk * 3), bx + i * bs / 3, btop + bs + 3, C.muted, 1.2);
+    // kuvvet okları
+    const ks = 70 / S.W, cx = bx + bs / 2 + 24, cy = btop + bs / 2;
+    arrow(ctx, cx, cy, cx, cy + S.W * ks, C.ink, 2.5);
+    ctx.fillStyle = C.ink; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('W', cx + 6, cy + S.W * ks - 6);
+    if (S.Fb > 0) { arrow(ctx, cx + 18, cy, cx + 18, cy - S.Fb * ks, C.accent2, 2.5); ctx.fillStyle = C.accent2; ctx.fillText('Fk', cx + 24, cy - S.Fb * ks + 6); }
+    if (S.T > 0) { arrow(ctx, cx + 36, cy, cx + 36, cy - S.T * ks, C.accent, 2.5); ctx.fillStyle = C.accent; ctx.fillText('T', cx + 42, cy - S.T * ks + 6); }
+
+    $('bu-W').textContent = fmt(S.W, 2) + ' N';
+    $('bu-T').textContent = fmt(S.T, 2) + ' N';
+    $('bu-Fb').textContent = fmt(S.Fb, 2) + ' N';
+    $('bu-cup').textContent = fmt(S.Fb, 2) + ' N';
+    $('bu-Pt').textContent = fmt(S.Pt, 0) + ' Pa';
+    $('bu-Pb').textContent = fmt(S.Pb, 0) + ' Pa';
+    const st = $('bu-state');
+    if (S.sub <= 0) { st.textContent = 'Blok sıvının dışında.'; st.className = 'verdict'; }
+    else if (S.floating) { st.textContent = `Blok yüzüyor: hacminin %${fmt(S.sub / A * 100, 0)}'i batık. İp gevşedi.`; st.className = 'verdict good'; }
+    else if (S.sub < A) { st.textContent = `Blok kısmen batık (%${fmt(S.sub / A * 100, 0)}).`; st.className = 'verdict'; }
+    else { st.textContent = 'Blok tamamen batık.'; st.className = 'verdict'; }
+    $('bu-note').innerHTML = `(P<sub>alt</sub> − P<sub>üst</sub>)·A = (${fmt(S.Pb, 0)} − ${fmt(S.Pt, 0)})·0,01 = ${fmt((S.Pb - S.Pt) * AR, 2)} N` +
+      (S.rb < S.rl ? `<br>Blok sıvıdan hafif: ${fmt(S.heq * 100, 1)} cm batınca yüzer.` : '');
+  }
+  return { draw };
+})();
+
+/* ======================================================
+   8) BİRİM ÇEMBER VE DÖNME DOLAP
+   ====================================================== */
+const UCI = (() => {
+  const p = { mode: 'cember', th: 30 * DEG, fn: 'sin', rad: true, r: 15, D: 18, P: 40, t: 0 };
+  const cv = $('uc-canvas'), box = $('uc-controls');
+  let playing = false, last = null, geo = {}, drag = false;
+
+  const mw = document.createElement('div'); mw.className = 'ctl';
+  mw.innerHTML = `<div class="row"><label for="uc-mode">Mod</label></div>
+    <select id="uc-mode"><option value="cember">Birim çember</option><option value="dolap">Dönme dolap (modelleme)</option></select>`;
+  box.appendChild(mw);
+  const g1 = document.createElement('div'), g2 = document.createElement('div');
+  box.appendChild(g1); box.appendChild(g2);
+  const thIn = addSlider(g1, { id: 'uc-th', label: 'Açı (θ)', min: 0, max: 360, step: 1, value: 30, unit: '°', dec: 0 }, v => { p.th = v * DEG; });
+  const fw = document.createElement('div'); fw.className = 'ctl';
+  fw.innerHTML = `<div class="row"><label for="uc-fn">Grafik</label></div>
+    <select id="uc-fn"><option value="sin">y = sin θ</option><option value="cos">y = cos θ</option><option value="tan">y = tan θ</option></select>`;
+  g1.appendChild(fw);
+  fw.querySelector('select').addEventListener('change', e => { p.fn = e.target.value; });
+  const rw = document.createElement('label'); rw.className = 'check';
+  rw.innerHTML = '<input type="checkbox" id="uc-rad" checked> Açıyı radyan olarak da göster'; g1.appendChild(rw);
+  rw.querySelector('input').addEventListener('change', e => { p.rad = e.target.checked; });
+
+  addSlider(g2, { id: 'uc-r', label: 'Yarıçap (r)', min: 5, max: 30, step: 1, value: p.r, unit: 'm', dec: 0 }, v => { p.r = v; });
+  addSlider(g2, { id: 'uc-D', label: 'Merkezin yüksekliği (D)', min: 6, max: 50, step: 1, value: p.D, unit: 'm', dec: 0 }, v => { p.D = v; });
+  addSlider(g2, { id: 'uc-P', label: 'Bir tur süresi (P)', min: 10, max: 120, step: 5, value: p.P, unit: 's', dec: 0 }, v => { p.P = v; });
+  const tIn = addSlider(g2, { id: 'uc-t', label: 'Zaman (t)', min: 0, max: 240, step: 1, value: 0, unit: 's', dec: 0 }, v => { p.t = v; });
+
+  const sel = mw.querySelector('select');
+  const onMode = () => {
+    p.mode = sel.value; g1.hidden = p.mode !== 'cember'; g2.hidden = p.mode !== 'dolap';
+    $('uc-hint').textContent = p.mode === 'cember' ? 'Noktayı çember üzerinde sürükleyebilirsin.' : 'Kabin en alttan (t = 0) binişle başlar.';
+  };
+  sel.addEventListener('change', onMode); onMode();
+  $('uc-play').addEventListener('click', e => { playing = !playing; e.target.textContent = playing ? 'Durdur' : 'Döndür'; });
+
+  const SINEX = { 0: '0', 30: '1/2', 45: '√2/2', 60: '√3/2', 90: '1' };
+  const TANEX = { 0: '0', 30: '√3/3', 45: '1', 60: '√3', 90: 'tanımsız' };
+  function exact(deg, fn) {
+    if (deg % 30 !== 0 && deg % 45 !== 0) return null;
+    const d = ((deg % 360) + 360) % 360, q = Math.floor(d / 90);
+    let ref = d % 180; if (ref > 90) ref = 180 - ref;
+    const sv = Math.sin(d * DEG), cvv = Math.cos(d * DEG);
+    const sign = (val) => Math.abs(val) < 1e-9 ? '' : val < 0 ? '−' : '';
+    if (fn === 'sin') { const s = SINEX[ref]; return s === '0' ? '0' : sign(sv) + s; }
+    if (fn === 'cos') { const s = SINEX[90 - ref]; return s === '0' ? '0' : sign(cvv) + s; }
+    const s = TANEX[ref]; if (s === 'tanımsız' || s === '0') return s; void q; return sign(sv / cvv) + s;
+  }
+  const RADEX = { 0: '0', 30: 'π/6', 45: 'π/4', 60: 'π/3', 90: 'π/2', 120: '2π/3', 135: '3π/4', 150: '5π/6', 180: 'π', 210: '7π/6', 225: '5π/4', 240: '4π/3', 270: '3π/2', 300: '5π/3', 315: '7π/4', 330: '11π/6', 360: '2π' };
+
+  function pos(e) { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  cv.addEventListener('pointerdown', e => {
+    if (p.mode !== 'cember') return; const [x, y] = pos(e);
+    if (Math.abs(Math.hypot(x - geo.cx, y - geo.cy) - geo.R) < 30) { drag = true; cv.setPointerCapture(e.pointerId); move(x, y); }
+  });
+  function move(x, y) { let a = Math.atan2(-(y - geo.cy), x - geo.cx); if (a < 0) a += 2 * Math.PI; const dg = Math.round(a / DEG); p.th = dg * DEG; thIn.value = dg; thIn.dispatchEvent(new Event('input')); }
+  cv.addEventListener('pointermove', e => { if (drag) { const [x, y] = pos(e); move(x, y); } });
+  cv.addEventListener('pointerup', () => drag = false); cv.addEventListener('pointercancel', () => drag = false);
+
+  function axesGraph(ctx, gx0, gx1, gy0, gy1, xmax, ymin, ymax, xticks, yticks) {
+    const GX = v => gx0 + (gx1 - gx0) * v / xmax, GY = v => gy1 - (gy1 - gy0) * (v - ymin) / (ymax - ymin);
+    ctx.font = MONO; ctx.lineWidth = 1;
+    xticks.forEach(([v, lab]) => { ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(GX(v), gy0); ctx.lineTo(GX(v), gy1); ctx.stroke(); ctx.fillStyle = C.muted; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(lab, GX(v), gy1 + 6); });
+    yticks.forEach(([v, lab]) => { ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(gx0, GY(v)); ctx.lineTo(gx1, GY(v)); ctx.stroke(); ctx.fillStyle = C.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(lab, gx0 - 6, GY(v)); });
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(gx0, gy0); ctx.lineTo(gx0, gy1); ctx.moveTo(gx0, GY(Math.max(ymin, Math.min(ymax, 0)))); ctx.lineTo(gx1, GY(Math.max(ymin, Math.min(ymax, 0)))); ctx.stroke();
+    return { GX, GY };
+  }
+  function setRead(rows) { $('uc-read').innerHTML = rows.map(([a, b, big]) => `<dt>${a}</dt><dd${big ? ' class="big"' : ''}>${b}</dd>`).join(''); }
+
+  function drawCircle(ctx, w, h) {
+    const wide = w >= 600;
+    const R = wide ? Math.min(h * 0.36, w * 0.18) : Math.min(w * 0.3, h * 0.2);
+    const cx = wide ? R + 95 : w / 2, cy = wide ? h / 2 : R + 34;
+    geo = { cx, cy, R };
+    const th = p.th, c = Math.cos(th), s = Math.sin(th), deg = Math.round(th / DEG);
+    // eksenler ve çember
+    ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx - R - 24, cy); ctx.lineTo(cx + R + 24, cy); ctx.moveTo(cx, cy - R - 24); ctx.lineTo(cx, cy + R + 24); ctx.stroke();
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = C.muted;
+    for (let a = 0; a < 360; a += 15) { if (a % 30 && a % 45) continue; const r1 = a % 90 ? R - 5 : R - 8; ctx.fillRect(cx + Math.cos(a * DEG) * r1 - 1, cy - Math.sin(a * DEG) * r1 - 1, 2, 2); }
+    ctx.font = MONO; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    [['I', 1, 1], ['II', -1, 1], ['III', -1, -1], ['IV', 1, -1]].forEach(([l, a, b]) => ctx.fillText(l, cx + a * R * 0.78, cy - b * R * 0.78));
+    // açı yayı
+    ctx.strokeStyle = C.muted; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, 22, 0, -th, true); ctx.stroke();
+    // üçgen
+    const px = cx + c * R, py = cy - s * R;
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = C.accent2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, cy); ctx.stroke();
+    ctx.strokeStyle = C.accent; ctx.beginPath(); ctx.moveTo(px, cy); ctx.lineTo(px, py); ctx.stroke();
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+    ctx.fillStyle = drag ? C.accent2 : C.ink; ctx.beginPath(); ctx.arc(px, py, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = C.accent2; ctx.fillText('cos θ', (cx + px) / 2, cy + (s >= 0 ? 14 : -14));
+    ctx.fillStyle = C.accent; ctx.textAlign = c >= 0 ? 'left' : 'right'; ctx.fillText('sin θ', px + (c >= 0 ? 8 : -8), (cy + py) / 2);
+    ctx.fillStyle = C.ink; ctx.textBaseline = s >= 0 ? 'bottom' : 'top';
+    const lab = `(${fmt(c, 2)}; ${fmt(s, 2)})`, lw = ctx.measureText(lab).width;
+    let lx = c >= 0 ? px + 10 : px - 10 - lw; lx = Math.max(4, Math.min(w - lw - 4, lx));
+    ctx.textAlign = 'left'; ctx.fillText(lab, lx, py + (s >= 0 ? -10 : 10));
+
+    // grafik
+    const gx0 = wide ? cx + R + 80 : 50, gx1 = w - 18, gy0 = wide ? 30 : cy + R + 50, gy1 = h - 30;
+    const isTan = p.fn === 'tan', ym = isTan ? 3 : 1.4;
+    const { GX, GY } = axesGraph(ctx, gx0, gx1, gy0, gy1, 2 * Math.PI, -ym, ym,
+      [[0, '0'], [Math.PI / 2, 'π/2'], [Math.PI, 'π'], [3 * Math.PI / 2, '3π/2'], [2 * Math.PI, '2π']],
+      isTan ? [[-3, '−3'], [-1, '−1'], [1, '1'], [3, '3']] : [[-1, '−1'], [-0.5, '−0,5'], [0.5, '0,5'], [1, '1']]);
+    const f = p.fn === 'sin' ? Math.sin : p.fn === 'cos' ? Math.cos : Math.tan;
+    if (isTan) { ctx.setLineDash([4, 4]); ctx.strokeStyle = C.accent; ctx.lineWidth = 1; [Math.PI / 2, 3 * Math.PI / 2].forEach(a => { ctx.beginPath(); ctx.moveTo(GX(a), gy0); ctx.lineTo(GX(a), gy1); ctx.stroke(); }); ctx.setLineDash([]); }
+    ctx.save(); ctx.beginPath(); ctx.rect(gx0, gy0, gx1 - gx0, gy1 - gy0); ctx.clip();
+    ctx.strokeStyle = C.muted; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.5; ctx.beginPath();
+    let pen = false;
+    for (let i = 0; i <= 400; i++) { const a = 2 * Math.PI * i / 400, y = f(a); if (isTan && Math.abs(Math.cos(a)) < 0.02) { pen = false; continue; } pen ? ctx.lineTo(GX(a), GY(y)) : ctx.moveTo(GX(a), GY(y)); pen = true; }
+    ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = p.fn === 'cos' ? C.accent2 : C.accent; ctx.lineWidth = 2.5; ctx.beginPath(); pen = false;
+    for (let i = 0; i <= 400; i++) { const a = 2 * Math.PI * i / 400; if (a > th + 1e-9) break; const y = f(a); if (isTan && Math.abs(Math.cos(a)) < 0.02) { pen = false; continue; } pen ? ctx.lineTo(GX(a), GY(y)) : ctx.moveTo(GX(a), GY(y)); pen = true; }
+    ctx.stroke(); ctx.restore();
+    const fv = f(th), defined = !(isTan && Math.abs(c) < 1e-9);
+    if (defined && Math.abs(fv) <= ym) {
+      ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(GX(th), GY(fv), 6, 0, Math.PI * 2); ctx.fill();
+      if (p.fn === 'sin' && wide) { ctx.setLineDash([3, 4]); ctx.strokeStyle = C.accent; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(GX(th), GY(fv)); ctx.stroke(); ctx.setLineDash([]); }
+    }
+    ctx.fillStyle = C.ink; ctx.font = MONO; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(`y = ${p.fn} θ`, gx0 + 8, gy0 + 4);
+
+    const ex = k => exact(deg, k);
+    const val = (k, v) => { const e = ex(k); return (e ? e + '  ≈ ' : '') + (k === 'tan' && Math.abs(c) < 1e-9 ? '—' : fmt(v, 3)); };
+    setRead([
+      ['Açı', `${deg}°` + (p.rad ? ` = ${RADEX[deg] || fmt(th, 3)} rad` : ''), true],
+      ['sin θ', val('sin', s)],
+      ['cos θ', val('cos', c)],
+      ['tan θ', ex('tan') === 'tanımsız' ? 'tanımsız' : val('tan', s / c)],
+      ['Bölge', deg % 90 === 0 ? 'eksen üzerinde' : ['I', 'II', 'III', 'IV'][Math.floor(deg / 90) % 4] + '. bölge']
+    ]);
+    $('uc-formula').innerHTML = `sin²θ + cos²θ = ${fmt(s * s, 3)} + ${fmt(c * c, 3)} = ${fmt(s * s + c * c, 3)}`;
+  }
+
+  function drawWheel(ctx, w, h) {
+    const D = Math.max(p.D, p.r + 1), r = p.r, P = p.P, t = p.t;
+    const wide = w >= 600;
+    const areaW = wide ? w * 0.42 : w, areaH = wide ? h : h * 0.52;
+    const s = Math.min((areaH - 40) / (D + r + 4), (areaW - 40) / (2 * r + 8));
+    const cx = areaW / 2, ground = areaH - 18, cy = ground - D * s;
+    // zemin ve ayaklar
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(10, ground); ctx.lineTo(areaW - 10, ground); ctx.stroke();
+    ctx.strokeStyle = C.line; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(cx - r * s * 0.5, ground); ctx.lineTo(cx, cy); ctx.lineTo(cx + r * s * 0.5, ground); ctx.stroke();
+    // çember ve kollar
+    const ang = -Math.PI / 2 + 2 * Math.PI * t / P; // en alttan başla, saat yönünün tersine
+    ctx.strokeStyle = C.muted; ctx.lineWidth = 1.5;
+    for (let i = 0; i < 12; i++) { const a = ang + i * Math.PI / 6; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * r * s, cy - Math.sin(a) * r * s); ctx.stroke(); }
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(cx, cy, r * s, 0, Math.PI * 2); ctx.stroke();
+    const kx = cx + Math.cos(ang) * r * s, ky = cy - Math.sin(ang) * r * s;
+    ctx.fillStyle = C.accent; ctx.fillRect(kx - 9, ky - 7, 18, 14);
+    // yükseklik çizgisi
+    const H = D - r * Math.cos(2 * Math.PI * t / P);
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = C.accent; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(kx, ky); ctx.lineTo(kx, ground); ctx.stroke(); ctx.setLineDash([]);
+    ctx.font = MONO; ctx.fillStyle = C.accent; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(`h = ${fmt(H, 1)} m`, kx + 12, (ky + ground) / 2);
+    ctx.fillStyle = C.muted; ctx.textAlign = 'center'; ctx.fillText('merkez', cx, cy - 12);
+
+    // grafik
+    const gx0 = wide ? areaW + 50 : 50, gx1 = w - 18, gy0 = wide ? 30 : areaH + 20, gy1 = h - 28;
+    const tmax = 2 * P, ymax = Math.ceil((D + r + 2) / 10) * 10;
+    const ys = niceStep(ymax, 5), yt = []; for (let y = 0; y <= ymax; y += ys) yt.push([y, String(y)]);
+    const xs = niceStep(tmax, 6), xt = []; for (let x = 0; x <= tmax + 1e-9; x += xs) xt.push([x, String(Math.round(x))]);
+    const { GX, GY } = axesGraph(ctx, gx0, gx1, gy0, gy1, tmax, 0, ymax, xt, yt);
+    ctx.setLineDash([5, 5]); ctx.strokeStyle = C.accent2; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(gx0, GY(D)); ctx.lineTo(gx1, GY(D)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = C.accent2; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText(`orta çizgi y = ${D}`, gx1, GY(D) - 3);
+    ctx.strokeStyle = C.accent; ctx.lineWidth = 2.5; ctx.beginPath();
+    for (let i = 0; i <= 300; i++) { const tt = tmax * i / 300, y = D - r * Math.cos(2 * Math.PI * tt / P); i ? ctx.lineTo(GX(tt), GY(y)) : ctx.moveTo(GX(tt), GY(y)); }
+    ctx.stroke();
+    const tm = t % tmax;
+    ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(GX(tm), GY(D - r * Math.cos(2 * Math.PI * tm / P)), 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = C.ink; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('h (m)', gx0 - 40, gy0 - 22);
+    ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText('t (s)', gx1, gy1 - 4);
+
+    setRead([
+      ['Anlık yükseklik', fmt(H, 2) + ' m', true],
+      ['Genlik (amplitude)', r + ' m'],
+      ['Orta çizgi (midline)', 'y = ' + D + ' m'],
+      ['Periyot', P + ' s'],
+      ['b = 2π / P', fmt(2 * Math.PI / P, 4) + ' rad/s'],
+      ['En yüksek / en alçak', `${D + r} m / ${D - r} m`]
+    ]);
+    $('uc-formula').innerHTML = `h(t) = ${D} − ${r}·cos(2π·t / ${P})` + (p.D < p.r + 1 ? '<br>Merkez, kabinin yere çarpmaması için r + 1 m\'ye yükseltildi.' : '');
+  }
+
+  function draw(now) {
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
+    if (playing) {
+      if (p.mode === 'cember') { let d = p.th / DEG + dt * 40; if (d >= 360) d -= 360; p.th = d * DEG; thIn.value = Math.round(d); thIn.dispatchEvent(new Event('input')); p.th = d * DEG; }
+      else { p.t += dt * Math.max(4, p.P / 10); if (p.t > 240) p.t = 0; tIn.value = Math.round(p.t); const o = $('uc-t-out'); if (o) o.textContent = Math.round(p.t) + ' s'; }
+    }
+    const { ctx, w, h } = fitCanvas(cv);
+    ctx.fillStyle = C.surface; ctx.fillRect(0, 0, w, h);
+    p.mode === 'cember' ? drawCircle(ctx, w, h) : drawWheel(ctx, w, h);
+  }
+  return { draw };
+})();
+
+/* ======================================================
+   9) RASYONEL FONKSİYON
+   ====================================================== */
+const RAT = (() => {
+  const p = { a: 1, num: [1, 2], den: [2, -3] };
+  const cv = $('ra-canvas'), box = $('ra-controls');
+  const XR = 8;
+  let geo = {}, drag = null;
+
+  const aw = document.createElement('div'); box.appendChild(aw);
+  addSlider(aw, { id: 'ra-a', label: 'Baş katsayı (a)', min: -3, max: 3, step: 0.5, value: p.a }, v => { p.a = v === 0 ? 0.5 : v; });
+  const lists = document.createElement('div'); box.appendChild(lists);
+
+  function rootTxt(r) { return r === 0 ? 'x' : r > 0 ? `x − ${fmt(r, r % 1 ? 1 : 0)}` : `x + ${fmt(-r, r % 1 ? 1 : 0)}`; }
+  function buildUI() {
+    lists.innerHTML = '';
+    [['num', 'Pay çarpanları', '●'], ['den', 'Payda çarpanları', '■']].forEach(([key, title, sym]) => {
+      const g = document.createElement('div'); g.className = 'ctl';
+      g.innerHTML = `<div class="row"><label>${sym} ${title}</label><button class="mini" data-add="${key}" ${p[key].length >= 3 ? 'disabled' : ''}>+ Ekle</button></div>`;
+      p[key].forEach((r, i) => {
+        const row = document.createElement('div'); row.className = 'frow';
+        row.innerHTML = `<span class="fx" id="ra-${key}${i}-t">(${rootTxt(r)})</span>
+          <input type="range" id="ra-${key}${i}" min="-6" max="6" step="0.5" value="${r}" aria-label="${title} ${i + 1}">
+          <button class="mini" data-del="${key}" data-i="${i}" aria-label="Çarpanı sil">×</button>`;
+        g.appendChild(row);
+        row.querySelector('input').addEventListener('input', e => { p[key][i] = +e.target.value; $(`ra-${key}${i}-t`).textContent = `(${rootTxt(p[key][i])})`; });
+      });
+      if (!p[key].length) { const e = document.createElement('div'); e.className = 'hint'; e.style.color = 'var(--muted)'; e.textContent = key === 'num' ? 'Pay = 1 (sabit)' : 'Payda = 1 (polinom olur)'; g.appendChild(e); }
+      lists.appendChild(g);
+    });
+    lists.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.add; if (p[k].length < 3) { p[k].push(0); buildUI(); } }));
+    lists.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { p[b.dataset.del].splice(+b.dataset.i, 1); buildUI(); }));
+  }
+  buildUI();
+  function syncSlider(key, i) { const el = $(`ra-${key}${i}`); if (el) { el.value = p[key][i]; $(`ra-${key}${i}-t`).textContent = `(${rootTxt(p[key][i])})`; } }
+
+  function analyze() {
+    const num = [...p.num], den = [...p.den], common = [];
+    for (let i = num.length - 1; i >= 0; i--) { const j = den.indexOf(num[i]); if (j >= 0) { common.push(num[i]); num.splice(i, 1); den.splice(j, 1); } }
+    const uniq = arr => [...new Set(arr)].sort((a, b) => a - b);
+    const g = x => p.a * num.reduce((m, r) => m * (x - r), 1) / den.reduce((m, r) => m * (x - r), 1);
+    const zeros = uniq(num), vas = uniq(den), holes = uniq(common).filter(hh => !den.includes(hh)).map(hh => [hh, g(hh)]);
+    const n = p.num.length, m = p.den.length;
+    let asym = null, asymTxt;
+    if (n < m) { asym = [0, 0]; asymTxt = 'y = 0'; }
+    else if (n === m) { asym = [0, p.a]; asymTxt = `y = ${fmt(p.a, p.a % 1 ? 1 : 0)}`; }
+    else if (n === m + 1) {
+      const poly = rs => rs.reduce((c, r) => { const o = Array(c.length + 1).fill(0); c.forEach((v, k) => { o[k + 1] += v; o[k] -= r * v; }); return o; }, [1]);
+      const N = poly(p.num).map(v => v * p.a), Dp = poly(p.den);
+      const q1 = N[n] / Dp[m], q0 = (N[n - 1] - q1 * Dp[m - 1]) / Dp[m];
+      asym = [q1, q0]; asymTxt = `y = ${fmt(q1, 2)}x ${q0 < 0 ? '−' : '+'} ${fmt(Math.abs(q0), 2)}`;
+    } else asymTxt = 'yok (uçlarda polinom gibi davranır)';
+    const y0 = p.den.includes(0) ? null : (common.includes(0) && !den.includes(0) ? null : g(0));
+    return { g, zeros, vas, holes, asym, asymTxt, slant: n === m + 1, y0, hole0: common.includes(0) && !den.includes(0) };
+  }
+
+  function pos(e) { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  cv.addEventListener('pointerdown', e => {
+    const [x, y] = pos(e); let best = null, bd = 18;
+    [['num', geo.yN], ['den', geo.yD]].forEach(([k, yy]) => p[k].forEach((r, i) => { const d = Math.hypot(x - geo.X(r), y - yy); if (d < bd) { bd = d; best = [k, i]; } }));
+    if (best) { drag = best; cv.setPointerCapture(e.pointerId); }
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!drag) return; const [x] = pos(e);
+    const v = Math.max(-6, Math.min(6, Math.round(geo.Xi(x) * 2) / 2));
+    if (p[drag[0]][drag[1]] !== v) { p[drag[0]][drag[1]] = v; syncSlider(drag[0], drag[1]); }
+  });
+  cv.addEventListener('pointerup', () => drag = null); cv.addEventListener('pointercancel', () => drag = null);
+
+  const f1 = v => fmt(v, v % 1 ? 1 : 0);
+  function formula() {
+    const a = p.a, pre = a === 1 ? '' : a === -1 ? '−' : f1(a) + '·';
+    const part = rs => rs.length ? rs.map(r => `(${rootTxt(r)})`).join('') : '1';
+    return p.den.length ? `f(x) = ${pre}${part(p.num)} / ${part(p.den)}` : `f(x) = ${pre}${part(p.num)}`;
+  }
+
+  function draw() {
+    const A = analyze();
+    const { ctx, w, h } = fitCanvas(cv);
+    ctx.fillStyle = C.surface; ctx.fillRect(0, 0, w, h);
+    const stripH = 58, gh = h - stripH;
+    const sx = w / (2 * XR), YR = Math.max(5, gh / sx / 2), sy = gh / (2 * YR);
+    const X = x => (x + XR) * sx, Y = y => gh / 2 - y * sy, Xi = px => px / sx - XR;
+    geo = { X, Xi, yN: gh + 18, yD: gh + 42 };
+    // ızgara
+    ctx.lineWidth = 1; ctx.font = MONO;
+    for (let i = -XR; i <= XR; i++) { ctx.strokeStyle = i ? C.grid : C.ink; ctx.beginPath(); ctx.moveTo(X(i), 0); ctx.lineTo(X(i), gh); ctx.stroke(); }
+    for (let j = -Math.floor(YR); j <= YR; j++) { ctx.strokeStyle = j ? C.grid : C.ink; ctx.beginPath(); ctx.moveTo(0, Y(j)); ctx.lineTo(w, Y(j)); ctx.stroke(); }
+    ctx.fillStyle = C.muted; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (let i = -XR + 2; i < XR; i += 2) if (i) ctx.fillText(i, X(i), Y(0) + 4);
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (let j = -Math.floor(YR / 2) * 2; j <= YR; j += 2) if (j) ctx.fillText(j, X(0) - 5, Y(j));
+    // asimptotlar
+    ctx.setLineDash([6, 5]); ctx.lineWidth = 1.5;
+    ctx.strokeStyle = C.accent; A.vas.forEach(v => { ctx.beginPath(); ctx.moveTo(X(v), 0); ctx.lineTo(X(v), gh); ctx.stroke(); });
+    if (A.asym) { ctx.strokeStyle = C.accent2; ctx.beginPath(); ctx.moveTo(0, Y(A.asym[0] * -XR + A.asym[1])); ctx.lineTo(w, Y(A.asym[0] * XR + A.asym[1])); ctx.stroke(); }
+    ctx.setLineDash([]);
+    // eğri
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, gh); ctx.clip();
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 2.5; ctx.beginPath();
+    let pen = false, px = null;
+    const lim = YR * 6;
+    for (let i = 0; i <= w; i += 1) {
+      const x = Xi(i);
+      if (px !== null && A.vas.some(v => (v - px) * (v - x) <= 0)) pen = false;
+      const y = A.g(x);
+      if (!isFinite(y) || Math.abs(y) > lim) { pen = false; px = x; continue; }
+      pen ? ctx.lineTo(i, Y(y)) : ctx.moveTo(i, Y(y)); pen = true; px = x;
+    }
+    ctx.stroke(); ctx.restore();
+    // sıfırlar, delikler, y-kesişimi
+    A.zeros.forEach(z => { ctx.fillStyle = C.accent2; ctx.beginPath(); ctx.arc(X(z), Y(0), 5.5, 0, Math.PI * 2); ctx.fill(); });
+    A.holes.forEach(([hx, hy]) => { if (Math.abs(hy) > YR) return; ctx.fillStyle = C.surface; ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(hx), Y(hy), 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
+    if (A.y0 !== null && Math.abs(A.y0) < YR) { ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(X(0), Y(A.y0), 4, 0, Math.PI * 2); ctx.fill(); }
+    // kök şeridi
+    ctx.fillStyle = C.sunk; ctx.fillRect(0, gh, w, stripH);
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, gh); ctx.lineTo(w, gh); ctx.stroke();
+    ctx.fillStyle = C.muted; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('pay', 8, geo.yN); ctx.fillText('payda', 8, geo.yD);
+    ctx.strokeStyle = C.line; [geo.yN, geo.yD].forEach(yy => { ctx.beginPath(); ctx.moveTo(56, yy); ctx.lineTo(w - 8, yy); ctx.stroke(); });
+    const seen = {};
+    p.num.forEach(r => { const k = 'n' + r, o = (seen[k] = (seen[k] || 0) + 1) - 1; ctx.fillStyle = C.accent2; ctx.beginPath(); ctx.arc(X(r) + o * 7, geo.yN - o * 3, 7, 0, Math.PI * 2); ctx.fill(); });
+    p.den.forEach(r => { const k = 'd' + r, o = (seen[k] = (seen[k] || 0) + 1) - 1; ctx.fillStyle = C.accent; ctx.fillRect(X(r) - 7 + o * 7, geo.yD - 7 - o * 3, 14, 14); });
+
+    $('ra-f').textContent = formula();
+    const L = arr => arr.length ? arr.map(v => 'x = ' + f1(v)).join(', ') : 'yok';
+    $('ra-zero').textContent = L(A.zeros);
+    $('ra-va').textContent = L(A.vas);
+    $('ra-hole').textContent = A.holes.length ? A.holes.map(([x, y]) => `(${f1(x)}; ${fmt(y, 2)})`).join(', ') : 'yok';
+    $('ra-ha-l').textContent = A.slant ? 'Eğik asimptot' : 'Yatay asimptot';
+    $('ra-ha').textContent = A.asymTxt;
+    $('ra-y0').textContent = A.y0 === null ? (A.hole0 ? 'yok (x = 0\'da delik)' : 'yok (x = 0 tanımsız)') : fmt(A.y0, 2);
+    const bad = [...new Set(p.den)].sort((a, b) => a - b);
+    $('ra-dom').textContent = bad.length ? 'x ≠ ' + bad.map(f1).join('; ') : 'tüm gerçel sayılar';
+  }
+  return { draw };
+})();
+
+/* ======================================================
+   KENDİNİ SINA: soru motoru
+   ====================================================== */
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const n2 = (v, d = 2) => fmt(v, d);
+function quiz(secId, list) {
+  const sec = document.querySelector(`[data-sec="${secId}"]`);
+  const box = document.createElement('div'); box.className = 'box quiz';
+  box.innerHTML = `<div class="qhead"><h3>Kendini sına</h3><span class="qscore"></span></div>
+    <div class="qdots" aria-hidden="true"></div>
+    <p class="qmeta"></p><p class="qtext"></p>
+    <div class="qopts"></div>
+    <div class="qnum" hidden><input type="text" inputmode="decimal" autocomplete="off" id="${secId}-qin" aria-label="Cevabın"><span class="qunit"></span><button class="primary qcheck">Kontrol et</button></div>
+    <div class="qfb" role="status"></div>
+    <div class="qact"><button class="qprev">← Önceki</button><button class="qhint">İpucu</button><button class="qnext">Sonraki soru →</button></div>`;
+  sec.appendChild(box);
+  const KEY = 'kurcala-quiz-' + secId;
+  let solved = {};
+  try { solved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { solved = {}; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(solved)); } catch (e) { /* depolama kapalı */ } };
+  let i = 0, cur, tries, finished;
+  const q = s => box.querySelector(s);
+  const inp = q('input');
+
+  function score() {
+    const n = Object.keys(solved).filter(k => solved[k]).length;
+    q('.qscore').textContent = `${n} / ${list.length} çözüldü`;
+    q('.qdots').innerHTML = list.map((_, k) => `<span class="${solved[k] ? 'ok' : ''}${k === i ? ' cur' : ''}"></span>`).join('');
+  }
+  function show() {
+    const item = list[i];
+    cur = item.gen ? { ...item, ...item.gen() } : item;
+    tries = 0; finished = false;
+    q('.qmeta').textContent = `Soru ${i + 1} / ${list.length}` + (item.sim ? ' · Simülasyonda deneyerek bul' : '') + (item.gen ? ' · Sayılar her seferinde değişir' : '');
+    q('.qtext').innerHTML = cur.q;
+    q('.qfb').textContent = ''; q('.qfb').className = 'qfb';
+    q('.qhint').hidden = !cur.hint;
+    const opts = q('.qopts'); opts.innerHTML = '';
+    if (cur.opts) {
+      q('.qnum').hidden = true;
+      cur.opts.forEach((o, k) => {
+        const b = document.createElement('button'); b.className = 'qopt'; b.innerHTML = o;
+        b.addEventListener('click', () => answerMC(k, b)); opts.appendChild(b);
+      });
+    } else {
+      q('.qnum').hidden = false; inp.value = ''; q('.qunit').textContent = cur.unit || '';
+    }
+    score();
+  }
+  function done(ok) {
+    finished = true;
+    if (ok) { solved[i] = true; save(); }
+    score();
+  }
+  function fb(cls, html) { const el = q('.qfb'); el.className = 'qfb ' + cls; el.innerHTML = html; }
+  function answerMC(k, btn) {
+    if (finished) return;
+    tries++;
+    if (k === cur.a) {
+      btn.classList.add('right');
+      fb('good', `<b>Doğru!</b> ${cur.ex || ''}`); done(true);
+    } else {
+      btn.classList.add('wrong'); btn.disabled = true;
+      if (tries >= 2) {
+        q('.qopts').children[cur.a].classList.add('right');
+        fb('bad', `<b>Doğru cevap işaretlendi.</b> ${cur.ex || ''}`); done(false);
+      } else fb('bad', 'Bu değil. Bir kez daha dene.' + (cur.hint ? ' İpucuna bakabilirsin.' : ''));
+    }
+  }
+  function check() {
+    if (finished) return;
+    const raw = inp.value.trim().replace(/\s/g, '').replace(',', '.').replace('−', '-');
+    const v = parseFloat(raw);
+    if (!raw || isNaN(v)) { fb('', 'Bir sayı yaz. Ondalık için virgül ya da nokta kullanabilirsin.'); return; }
+    tries++;
+    const tol = cur.tol ?? 0.02, ok = Math.abs(v - cur.a) <= Math.max(Math.abs(cur.a) * tol, cur.abs ?? 0.011);
+    if (ok) { fb('good', `<b>Doğru!</b> ${cur.ex || ''}`); done(true); }
+    else if (tries >= 3) { fb('bad', `<b>Doğru cevap: ${fmt(cur.a, cur.dec ?? 2)}${cur.unit ? ' ' + cur.unit : ''}.</b> ${cur.ex || ''}`); done(false); }
+    else fb('bad', (v > cur.a ? 'Biraz büyük çıktı.' : 'Biraz küçük çıktı.') + ' Tekrar dene.' + (cur.hint ? ' İpucuna bakabilirsin.' : ''));
+  }
+  q('.qcheck').addEventListener('click', check);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+  q('.qhint').addEventListener('click', () => { if (cur.hint) fb('', '<b>İpucu:</b> ' + cur.hint); });
+  q('.qnext').addEventListener('click', () => { i = (i + 1) % list.length; show(); });
+  q('.qprev').addEventListener('click', () => { i = (i - 1 + list.length) % list.length; show(); });
+  show();
+}
+
+/* ---------- Eğik atış ---------- */
+quiz('egik-atis', [
+  { q: 'Hava direnci yokken top en yüksek noktadayken hızı nedir?', opts: ['Sıfırdır', 'Yalnızca yatay bileşeni (vₓ) kalır', 'Yalnızca düşey bileşeni kalır', 'v₀ ile aynıdır'], a: 1,
+    ex: 'Tepe noktasında düşey hız sıfırdır, yatay hız ise uçuş boyunca sabit kalır.', hint: 'Simülasyonda vektörleri açıp topu tepe noktasında izle.' },
+  { q: 'Hava direnci yokken aynı hızla 30° ve 60° ile atılan iki topun menzili için ne söylenebilir?', opts: ['30° ile atılan daha uzağa gider', '60° ile atılan daha uzağa gider', 'Menziller eşittir', 'Kütleyi bilmeden söylenemez'], a: 2, sim: true,
+    ex: 'R = v₀²·sin 2θ / g ve sin 60° = sin 120° olduğu için menziller eşittir. Toplamı 90° olan açılar aynı menzili verir.' },
+  { gen: () => { const v = pick([10, 15, 20, 25]), t = pick([30, 45, 60]); const T = 2 * v * Math.sin(t * DEG) / 9.81;
+      return { q: `Bir top yerden v₀ = ${v} m/s hızla ${t}° açıyla atılıyor. Hava direnci yok, g = 9,81 m/s². Uçuş süresi kaç saniyedir?`, a: T,
+        ex: `T = 2·v₀·sin θ / g = 2·${v}·sin ${t}° / 9,81 ≈ ${n2(T)} s.` }; }, unit: 's', hint: 'Düşey hız v₀·sin θ\'dan başlar, tepe noktasında sıfır olur; çıkış süresi ile iniş süresi eşittir.' },
+  { gen: () => { const v = pick([12, 16, 20, 24]), t = pick([30, 45, 60]); const R = v * v * Math.sin(2 * t * DEG) / 9.81;
+      return { q: `v₀ = ${v} m/s, θ = ${t}°, yerden atış, hava direnci yok (g = 9,81 m/s²). Menzil kaç metredir?`, a: R,
+        ex: `R = v₀²·sin 2θ / g = ${v}²·sin ${2 * t}° / 9,81 ≈ ${n2(R, 1)} m.`, dec: 1 }; }, unit: 'm', hint: 'R = v₀²·sin 2θ / g' },
+  { q: 'Aynı atış Ay\'da yapılırsa (g, Dünya\'dakinin yaklaşık 1/6\'sı) menzil nasıl değişir?', opts: ['1/6\'sına iner', 'Değişmez', 'Yaklaşık 6 katına çıkar', 'Yaklaşık 36 katına çıkar'], a: 2, sim: true,
+    ex: 'Menzil g ile ters orantılıdır (R = v₀²·sin 2θ / g). g 6\'da birine inerse menzil 6 katına çıkar.' },
+  { q: 'Hava direnci açıkken en uzak menzili veren açı hangisidir?', opts: ['45°\'den büyük', 'Tam 45°', '45°\'den küçük', 'Açı menzili etkilemez'], a: 2, sim: true,
+    ex: 'Hava direnci uzun süre havada kalan yüksek atışları daha çok yavaşlatır. Bu yüzden en iyi açı 45°\'nin altına kayar.', hint: 'k = 0,03 yapıp 35°, 40° ve 45° ile atış yapıp menzilleri karşılaştır.' }
+]);
+
+/* ---------- Sarkaç ---------- */
+quiz('sarkac', [
+  { q: 'Sarkacın kütlesi iki katına çıkarsa periyodu ne olur?', opts: ['İki katına çıkar', 'Yarıya iner', 'Değişmez', '√2 katına çıkar'], a: 2, sim: true,
+    ex: 'T = 2π√(L/g) ifadesinde kütle yoktur. Kütle hem çekim kuvvetini hem eylemsizliği aynı oranda artırır.' },
+  { q: 'İp uzunluğu 4 katına çıkarılırsa periyot kaç katına çıkar?', opts: ['4', '2', '16', '1/2'], a: 1, sim: true, ex: 'T ∝ √L olduğundan √4 = 2 katına çıkar.' },
+  { gen: () => { const L = pick([0.5, 1, 1.5, 2, 2.5]); const T = 2 * Math.PI * Math.sqrt(L / 9.81);
+      return { q: `İp uzunluğu ${fmt(L, 1)} m olan bir sarkacın Dünya'daki (g = 9,81 m/s²) küçük açılı periyodu kaç saniyedir?`, a: T, ex: `T = 2π√(${fmt(L, 1)} / 9,81) ≈ ${n2(T, 3)} s.`, dec: 3 }; },
+    unit: 's', hint: 'T = 2π√(L/g)' },
+  { q: 'Sarkaç en alt noktadan geçerken hangisi doğrudur? (Sürtünme yok.)', opts: ['Kinetik enerji en büyük, potansiyel enerji en küçük', 'Kinetik enerji sıfır', 'İkisi de en büyük değerinde', 'Toplam enerji en büyük değerinde'], a: 0,
+    ex: 'En alt noktada yükseklik en az, hız en fazladır. Toplam enerji ise her noktada aynıdır.' },
+  { q: 'Aynı sarkaç Jüpiter\'e (g ≈ 24,8 m/s²) götürülürse ne olur?', opts: ['Daha yavaş sallanır, periyot artar', 'Daha hızlı sallanır, periyot azalır', 'Periyot değişmez', 'Sarkaç sallanmaz'], a: 1, sim: true,
+    ex: 'T ∝ 1/√g. g büyüdükçe periyot kısalır.' },
+  { q: 'Başlangıç açısı 70° iken ölçülen periyot, 2π√(L/g) formülüyle hesaplanandan nasıl çıkar?', opts: ['Daha kısa', 'Aynı', 'Daha uzun', 'Bazen kısa bazen uzun'], a: 2, sim: true,
+    ex: 'Formül küçük açı yaklaşımıdır (sin θ ≈ θ). Büyük açılarda gerçek periyot biraz daha uzundur.' }
+]);
+
+/* ---------- Yay-kütle ---------- */
+quiz('yay', [
+  { gen: () => { const m = pick([0.5, 1, 2, 4]), k = pick([20, 50, 80]); const T = 2 * Math.PI * Math.sqrt(m / k);
+      return { q: `Kütlesi ${fmt(m, 1)} kg olan bir blok, yay sabiti ${k} N/m olan bir yaya bağlı. Periyot kaç saniyedir?`, a: T, ex: `T = 2π√(m/k) = 2π√(${fmt(m, 1)}/${k}) ≈ ${n2(T, 3)} s.`, dec: 3 }; },
+    unit: 's', hint: 'T = 2π√(m/k)' },
+  { q: 'Genlik iki katına çıkarılırsa periyot ne olur?', opts: ['İki katına çıkar', 'Değişmez', 'Yarıya iner', '4 katına çıkar'], a: 1, sim: true,
+    ex: 'Basit harmonik harekette periyot genlikten bağımsızdır. Blok daha uzun yol alır ama daha hızlı gider.' },
+  { q: 'Kütle 4 katına çıkarılırsa periyot kaç katına çıkar?', opts: ['4', '1/2', '2', '16'], a: 2, sim: true, ex: 'T ∝ √m olduğundan √4 = 2 katına çıkar.' },
+  { q: 'Blok denge noktasından (x = 0) geçerken:', opts: ['Hız en büyük, ivme sıfır', 'Hız sıfır, ivme en büyük', 'Hız ve ivme sıfır', 'Hız ve ivme en büyük'], a: 0, sim: true,
+    ex: 'x = 0\'da yay kuvveti (F = −kx) sıfırdır, dolayısıyla ivme sıfırdır. Potansiyel enerjinin tamamı kinetik enerjiye dönmüştür.' },
+  { q: 'Blok uç noktadayken (x = +A) ivmenin yönü nedir?', opts: ['+x yönünde (dışarı doğru)', '−x yönünde (dengeye doğru)', 'İvme sıfırdır', 'Yukarı doğru'], a: 1,
+    ex: 'Geri çağırıcı kuvvet her zaman dengeye doğrudur: a = −(k/m)·x. x pozitifken a negatiftir.' },
+  { gen: () => { const m = pick([0.5, 1, 2]), k = pick([20, 50, 80]), A = pick([0.1, 0.2, 0.3]); const v = A * Math.sqrt(k / m);
+      return { q: `m = ${fmt(m, 1)} kg, k = ${k} N/m, genlik A = ${fmt(A, 1)} m. Bloğun ulaştığı en büyük hız kaç m/s'dir?`, a: v,
+        ex: `Enerjinin korunumu: ½kA² = ½mv²<sub>maks</sub> → v<sub>maks</sub> = A·√(k/m) ≈ ${n2(v, 3)} m/s.`, dec: 3 }; },
+    unit: 'm/s', hint: 'Uç noktadaki yay enerjisi (½kA²), denge noktasındaki kinetik enerjiye eşittir.' },
+  { q: 'Grafikte x(t) en büyük değerindeyken v(t) ne durumdadır?', opts: ['O da en büyük değerinde', 'Sıfırdır', 'En küçük (negatif) değerinde', 'x ile aynı değerdedir'], a: 1, sim: true,
+    ex: 'v, x\'in değişim hızıdır. x en büyükken bir an durur, yani v = 0. Bu yüzden v grafiği x\'ten çeyrek periyot kaymıştır.' }
+]);
+
+/* ---------- Çarpışma ---------- */
+quiz('carpisma', [
+  { gen: () => { const m1 = pick([1, 2, 3]), v1 = pick([2, 3, 4]), m2 = pick([1, 2, 3]); const v = m1 * v1 / (m1 + m2);
+      return { q: `${m1} kg kütleli araba ${v1} m/s hızla duran ${m2} kg kütleli arabaya çarpıp yapışıyor. Ortak hızları kaç m/s olur?`, a: v,
+        ex: `Momentum korunur: ${m1}·${v1} = (${m1}+${m2})·v → v = ${n2(v)} m/s.` }; },
+    unit: 'm/s', hint: 'Çarpışmadan önceki toplam momentum, sonraki toplam momentuma eşittir.' },
+  { q: 'Dış kuvvet yokken hangi çarpışmalarda toplam momentum korunur?', opts: ['Yalnızca esnek çarpışmalarda', 'Yalnızca yapışkan çarpışmalarda', 'Tüm çarpışmalarda', 'Hiçbirinde'], a: 2, sim: true,
+    ex: 'Çarpışma kuvvetleri iç kuvvetlerdir (Newton\'un 3. yasası). Bu yüzden toplam momentum her durumda korunur.' },
+  { q: 'Yapışkan (e = 0) çarpışmada toplam kinetik enerjiye ne olur?', opts: ['Korunur', 'Artar', 'Azalır', 'Sıfır olur'], a: 2, sim: true,
+    ex: 'Bir kısmı ısıya, sese ve kalıcı şekil değişimine dönüşür. Tamamen sıfır olması için toplam momentumun da sıfır olması gerekir.' },
+  { q: 'Kütleleri eşit iki arabadan biri duruyor. Diğeri ona tam esnek (e = 1) çarpıyor. Sonra ne olur?', opts: ['İkisi birlikte yarı hızla gider', 'Çarpan araba durur, duran araba aynı hızla gider', 'Çarpan araba geri sekip ters yöne aynı hızla gider', 'İkisi de durur'], a: 1, sim: true,
+    ex: 'Eşit kütlelerde esnek çarpışmada arabalar hızlarını değiş tokuş eder (bilardo toplarındaki gibi).' },
+  { gen: () => { const m = pick([0.5, 1, 2]), vi = pick([2, 3, 4]), vf = -pick([1, 2]); const J = m * (vf - vi);
+      return { q: `${fmt(m, 1)} kg kütleli araba duvara +${vi} m/s hızla çarpıp ${fmt(vf, 0)} m/s hızla geri dönüyor. Arabaya uygulanan itme (J) kaç N·s'dir? (İşaretiyle yaz.)`, a: J,
+        ex: `J = Δp = m·(v<sub>son</sub> − v<sub>ilk</sub>) = ${fmt(m, 1)}·(${fmt(vf, 0)} − ${vi}) = ${n2(J)} N·s. Eksi işaret itmenin −x yönünde olduğunu gösterir.` }; },
+    unit: 'N·s', hint: 'İtme, momentumdaki değişimdir. Geri dönen hız negatiftir.' },
+  { q: 'Arabalardaki hava yastığı çarpışma süresini uzatır. Bu neyi değiştirir?', opts: ['Momentum değişimini (itmeyi) azaltır', 'Ortalama kuvveti azaltır; itme aynı kalır', 'İtmeyi artırır', 'Hiçbir şeyi değiştirmez'], a: 1,
+    ex: 'Duran yolcunun momentum değişimi her durumda aynıdır. J = F·Δt olduğundan Δt büyüyünce ortalama kuvvet küçülür.' }
+]);
+
+/* ---------- Kaldırma ---------- */
+quiz('kaldirma', [
+  { q: 'Dinamometreye asılı alüminyum blok suya indirildikçe dinamometrenin gösterdiği değer neden azalır?', opts: ['Bloğun kütlesi azalır', 'Su bloğa yukarı doğru kaldırma kuvveti uygular', 'Yer çekimi suyun içinde zayıflar', 'Hava basıncı artar'], a: 1, sim: true,
+    ex: 'Bloğun ağırlığı değişmez. Kaldırma kuvveti ağırlığın bir kısmını karşıladığı için ipteki gerilme azalır: T = W − F<sub>k</sub>.' },
+  { gen: () => { const L = pick([[0, 'su', 1000], [3, 'gliserin', 1260], [2, 'zeytinyağı', 920], [1, 'deniz suyu', 1030]]); const F = L[2] * 0.001 * 9.81;
+      return { q: `Hacmi 1 L (0,001 m³) olan bir blok ${L[1]} (ρ = ${fmt(L[2], 0)} kg/m³) içine tamamen batırılıyor. Kaldırma kuvveti kaç N'dur? (g = 9,81 m/s²)`, a: F,
+        ex: `F<sub>k</sub> = ρ·V·g = ${fmt(L[2], 0)}·0,001·9,81 ≈ ${n2(F)} N. Bloğun maddesi önemli değildir.` }; },
+    unit: 'N', hint: 'F = ρ_sıvı · V_batan · g' },
+  { q: 'Blok tamamen battıktan sonra daha derine indirilirse kaldırma kuvveti ne olur?', opts: ['Artar', 'Azalır', 'Değişmez', 'Sıfır olur'], a: 2, sim: true,
+    ex: 'Derinlik arttıkça hem üst hem alt yüzdeki basınç aynı miktarda artar. Aradaki fark, yani kaldırma kuvveti, değişmez.' },
+  { q: 'Yoğunluğu 500 kg/m³ olan tahta blok suda yüzüyor. Hacminin yüzde kaçı suyun altındadır?', opts: ['%25', '%50', '%75', '%100'], a: 1, sim: true,
+    ex: 'Yüzen cisimde F<sub>k</sub> = W olur: ρ<sub>su</sub>·V<sub>batan</sub> = ρ<sub>tahta</sub>·V. Batan oran = 500/1000 = %50.' },
+  { gen: () => { const h = pick([0.1, 0.2, 0.5, 1, 2]); const P = 1000 * 9.81 * h / 1000;
+      return { q: `Su yüzeyinin ${fmt(h, 1)} m altında, yüzeydekine göre basınç ne kadar fazladır? Cevabı kPa olarak yaz. (ρ = 1000 kg/m³, g = 9,81 m/s²)`, a: P,
+        ex: `ΔP = ρ·g·h = 1000·9,81·${fmt(h, 1)} = ${n2(P * 1000, 0)} Pa ≈ ${n2(P)} kPa.` }; },
+    unit: 'kPa', hint: 'ΔP = ρgh. 1 kPa = 1000 Pa.' },
+  { q: 'Kaldırma kuvvetinin asıl sebebi nedir?', opts: ['Sıvının cismi itmesi', 'Alt yüzeydeki basıncın üst yüzeydekinden büyük olması', 'Cismin içindeki hava', 'Sıvının yüzey gerilimi'], a: 1, sim: true,
+    ex: 'Basınç derinlikle artar. Alt yüz daha derinde olduğundan yukarı itilme aşağı itilmeden büyüktür: F<sub>k</sub> = (P<sub>alt</sub> − P<sub>üst</sub>)·A.' },
+  { q: 'Demir blok (ρ = 7870 kg/m³) cıvaya (ρ = 13 600 kg/m³) bırakılırsa ne olur?', opts: ['Dibe batar', 'Yüzer', 'Askıda kalır', 'Erir'], a: 1, sim: true,
+    ex: 'Demir cıvadan daha az yoğundur. Bu yüzden ağırlığına eşit kaldırma kuvvetini, hacminin yaklaşık %58\'i battığında sağlar ve yüzer.' }
+]);
+
+/* ---------- Birim çember ---------- */
+const SPECIAL = [[30, 'sin', 0.5], [30, 'cos', Math.sqrt(3) / 2], [45, 'sin', Math.SQRT1_2], [60, 'cos', 0.5], [120, 'sin', Math.sqrt(3) / 2], [135, 'cos', -Math.SQRT1_2], [150, 'cos', -Math.sqrt(3) / 2], [210, 'sin', -0.5], [240, 'cos', -0.5], [300, 'sin', -Math.sqrt(3) / 2], [330, 'cos', Math.sqrt(3) / 2]];
+quiz('cember', [
+  { gen: () => { const [d, f, v] = pick(SPECIAL); return { q: `${f} ${d}° değeri nedir? Ondalık sayı olarak yaz (örneğin 0,87).`, a: v, abs: 0.01, ex: `Birim çemberde ${d}°'deki noktanın ${f === 'sin' ? 'y' : 'x'} koordinatı ${fmt(v, 3)}'tür.`, dec: 3 }; },
+    sim: true, hint: 'Simülasyonda açıyı bu değere getir ve koordinatlara bak. √3/2 ≈ 0,866 ve √2/2 ≈ 0,707.' },
+  { q: 'Hangi bölgede (quadrant) sin θ > 0 ve cos θ < 0 olur?', opts: ['I. bölge', 'II. bölge', 'III. bölge', 'IV. bölge'], a: 1, sim: true, ex: 'II. bölgede nokta eksenin üstünde (y > 0) ve solunda (x < 0) durur.' },
+  { q: 'π/3 radyan kaç derecedir?', opts: ['30°', '45°', '60°', '120°'], a: 2, ex: 'π radyan = 180° olduğundan π/3 = 60°.' },
+  { q: 'tan θ hangi açıda tanımsızdır?', opts: ['0°', '45°', '90°', '180°'], a: 2, sim: true, ex: 'tan θ = sin θ / cos θ. 90°\'de cos θ = 0 olduğu için bölme tanımsızdır; grafikte dikey asimptot oluşur.' },
+  { gen: () => { const r = pick([10, 12, 15, 20]), D = r + pick([2, 3, 5]);
+      return { q: `Bir dönme dolabın yarıçapı ${r} m, merkezinin yerden yüksekliği ${D} m'dir. Kabinin ulaşabileceği en büyük yükseklik kaç metredir?`, a: D + r, abs: 0.01, dec: 0, ex: `En yüksek nokta = orta çizgi + genlik = ${D} + ${r} = ${D + r} m.` }; },
+    unit: 'm', hint: 'Orta çizgi (midline) merkezin yüksekliğidir, genlik yarıçaptır.' },
+  { q: 'h(t) = 20 − 15·cos(πt / 30) modelinin periyodu kaç saniyedir?', opts: ['30 s', '60 s', '15 s', 'π/30 s'], a: 1, sim: true,
+    ex: 'b = π/30 ise P = 2π / b = 2π / (π/30) = 60 s. Simülasyonda r = 15, D = 20, P = 60 yaparak kontrol edebilirsin.' },
+  { q: 'Dönme dolap modelinde kabin binişten (en alttan) başlıyorsa neden −cos kullanılır?', opts: ['Çünkü −cos(0) = −1, yani grafik en düşük değerden başlar', 'Çünkü kosinüs sinüsten büyüktür', 'Çünkü dolap saat yönünde döner', 'Hiçbir sebebi yok, sin de aynı sonucu verir'], a: 0,
+    ex: 't = 0\'da h = D − r·cos 0 = D − r, yani en alçak nokta. sin ile başlasaydık kabin orta yükseklikten başlardı.' }
+]);
+
+/* ---------- Rasyonel ---------- */
+quiz('rasyonel', [
+  { q: 'f(x) = (x − 2) / ((x − 2)(x + 3)) fonksiyonunun x = 2 ve x = −3\'teki davranışı nedir?', opts: ['İkisi de dikey asimptot', 'x = 2\'de delik, x = −3\'te dikey asimptot', 'x = 2\'de dikey asimptot, x = −3\'te delik', 'İkisi de delik'], a: 1, sim: true,
+    ex: '(x − 2) pay ve paydada sadeleşir ve x = 2\'de delik kalır. (x + 3) sadeleşmez, x = −3\'te dikey asimptot oluşur.' },
+  { q: 'Payın derecesi paydanın derecesinden küçükse yatay asimptot nedir?', opts: ['y = 0', 'y = 1', 'Baş katsayıların oranı', 'Yatay asimptot yoktur'], a: 0, sim: true, ex: 'x büyüdükçe payda paydan çok daha hızlı büyür, oran sıfıra yaklaşır.' },
+  { gen: () => { const a = pick([2, 3, 4, -2]), b = pick([1, 2, 5]), c = pick([1, 2, 3]);
+      return { q: `f(x) = (${a}x + ${b}) / (x − ${c}) fonksiyonunun yatay asimptotu y = ? (Sadece sayıyı yaz.)`, a, abs: 0.01, dec: 0, ex: `Dereceler eşit (1 ve 1). Yatay asimptot baş katsayıların oranıdır: ${a} / 1 = ${a}.` }; },
+    hint: 'Dereceler eşitse y = (paydaki baş katsayı) / (paydadaki baş katsayı).' },
+  { q: 'Payın derecesi paydanın derecesinden tam 1 fazlaysa ne tür bir asimptot oluşur?', opts: ['y = 0 yatay asimptotu', 'Eğik (slant) asimptot', 'Hiç asimptot olmaz', 'İki yatay asimptot'], a: 1, sim: true, ex: 'Polinom bölmesinde bölüm doğrusal çıkar (mx + n). Grafik uçlarda bu doğruya yaklaşır.' },
+  { q: 'Paydada (x − 1)² varsa grafik x = 1\'in iki yanında nasıl davranır?', opts: ['Bir yanda +∞, öbür yanda −∞', 'İki yanda da aynı yöne gider (ikisi de +∞ ya da ikisi de −∞)', 'x = 1\'de delik oluşur', 'Grafik x = 1\'den geçer'], a: 1, sim: true,
+    ex: '(x − 1)² her iki tarafta da pozitif olduğu için fonksiyonun işareti asimptotun iki yanında değişmez.' },
+  { gen: () => { const p1 = pick([1, 2, -1]), p2 = pick([3, -2, 4]), q1 = pick([-1, 2, -4]), q2 = pick([1, 3, -2]); const y = (p1 * p2) / (q1 * q2);
+      const T = r => r > 0 ? `x − ${r}` : `x + ${-r}`;
+      return { q: `f(x) = (${T(p1)})(${T(p2)}) / ((${T(q1)})(${T(q2)})) fonksiyonunun y-kesişimi kaçtır?`, a: y, abs: 0.01, ex: `x = 0 yaz: f(0) = (${-p1})·(${-p2}) / ((${-q1})·(${-q2})) = ${n2(y, 3)}.`, dec: 3 }; },
+    hint: 'y-kesişimi f(0) değeridir.' }
+]);
+
+/* ---------- Girişim ---------- */
+quiz('girisim', [
+  { q: 'P noktasının iki kaynağa uzaklıkları arasındaki fark 2λ ise (faz farkı yok) P\'de ne oluşur?', opts: ['Katar (güçlenme)', 'Düğüm (sönme)', 'Kısmi güçlenme', 'Dalga oluşmaz'], a: 0, sim: true, ex: 'Yol farkı λ\'nın tam katıysa dalgalar aynı fazda buluşur ve birbirini güçlendirir.' },
+  { q: 'Yol farkı 1,5λ ise (faz farkı yok) P\'de ne oluşur?', opts: ['Katar', 'Düğüm', 'Kısmi güçlenme', 'Önce katar, sonra düğüm'], a: 1, sim: true, ex: '1,5λ = (2 − ½)λ. Yarım dalga boyu kayma tepeyi çukurla buluşturur ve dalgalar birbirini söndürür.' },
+  { q: 'Kaynaklar arası uzaklık (d) artırılırsa düğüm çizgisi sayısı ne olur?', opts: ['Artar', 'Azalır', 'Değişmez', 'Sıfır olur'], a: 0, sim: true, ex: 'Düğüm sayısı yaklaşık 2d/λ\'dır. d büyüdükçe sığan yol farkı çeşitliliği artar.' },
+  { q: 'Dalga boyu küçültülürse çizgiler nasıl değişir?', opts: ['Sıklaşır', 'Seyrekleşir', 'Değişmez', 'Kaybolur'], a: 0, sim: true, ex: 'λ küçüldükçe aynı d aralığına daha fazla düğüm çizgisi sığar.' },
+  { gen: () => { const l = pick([2, 4, 5, 8]); return { q: `Dalga hızı 8 cm/s, dalga boyu ${l} cm. Frekans kaç Hz'dir?`, a: 8 / l, ex: `f = v / λ = 8 / ${l} = ${n2(8 / l)} Hz.` }; }, unit: 'Hz', hint: 'v = λ·f' },
+  { q: 'Kaynaklar arasında 180° faz farkı varsa merkez çizgide (iki kaynağa eşit uzaklıktaki noktalarda) ne olur?', opts: ['Katar', 'Düğüm', 'Kısmi güçlenme', 'Hiçbir şey değişmez'], a: 1, sim: true, ex: 'Yol farkı sıfırdır ama kaynaklar ters fazda olduğu için tepe çukurla buluşur ve dalgalar söner.' }
+]);
+
+/* ---------- Ohm ---------- */
+quiz('ohm', [
+  { gen: () => { const V = pick([3, 6, 9, 12]), R = pick([2, 4, 5, 10, 20]); return { q: `${V} V'luk bir pile ${R} Ω'luk bir direnç bağlanıyor. Devreden geçen akım kaç A'dir?`, a: V / R, ex: `I = V / R = ${V} / ${R} = ${n2(V / R, 3)} A.`, dec: 3 }; }, unit: 'A', hint: 'V = I·R' },
+  { gen: () => { const a = pick([5, 10, 15]), b = pick([10, 20, 30]); return { q: `${a} Ω ve ${b} Ω'luk dirençler seri bağlanıyor. Eşdeğer direnç kaç Ω'dur?`, a: a + b, dec: 0, ex: `Seride dirençler toplanır: ${a} + ${b} = ${a + b} Ω.` }; }, unit: 'Ω', hint: 'Seri: R_eş = R₁ + R₂' },
+  { gen: () => { const a = pick([10, 20, 30]), b = pick([10, 20, 60]); const r = a * b / (a + b); return { q: `${a} Ω ve ${b} Ω'luk dirençler paralel bağlanıyor. Eşdeğer direnç kaç Ω'dur?`, a: r, ex: `1/R = 1/${a} + 1/${b} → R = ${a}·${b} / (${a}+${b}) ≈ ${n2(r)} Ω. Eşdeğer direnç her zaman en küçük dirençten küçüktür.` }; }, unit: 'Ω', hint: 'Paralel: R_eş = R₁·R₂ / (R₁ + R₂)' },
+  { q: 'Seri bağlı iki ampulden biri yerinden çıkarılırsa diğerine ne olur?', opts: ['Daha parlak yanar', 'Söner', 'Aynı parlaklıkta yanar', 'Yarı parlaklıkta yanar'], a: 1, ex: 'Seride akımın geçebileceği tek bir yol vardır. Yol kesilince hiçbir ampulden akım geçmez.' },
+  { q: 'Paralel bağlı iki dirençten hangisinden daha çok akım geçer?', opts: ['Büyük dirençten', 'Küçük dirençten', 'İkisinden eşit', 'Pile yakın olandan'], a: 1, sim: true, ex: 'Paralelde iki kolun gerilimi aynıdır. I = V / R olduğundan küçük dirençten daha çok akım geçer.' },
+  { q: 'Bir direncin I–V grafiğinin (y ekseninde I, x ekseninde V) eğimi neye eşittir?', opts: ['R', '1/R', 'V·I', 'Güç'], a: 1, sim: true, ex: 'I = (1/R)·V. Eğim 1/R olduğundan direnç büyüdükçe doğru yatıklaşır.' },
+  { q: 'Aynı pile iki özdeş ampul bağlanıyor. Hangi bağlamada ampuller daha parlak yanar?', opts: ['Seri', 'Paralel', 'İkisinde aynı', 'Ampullere bağlı'], a: 1, sim: true, ex: 'Paralelde her ampulün gerilimi pilin tam gerilimidir. Seride gerilim ikiye bölünür ve her ampulün gücü dörtte birine iner.' }
+]);
+
 /* ---------- sekmeler + döngü ---------- */
-const SIMS = { 'egik-atis': PJ, 'sarkac': PD, 'girisim': WV, 'ohm': OH };
+const SIMS = { 'egik-atis': PJ, 'sarkac': PD, 'girisim': WV, 'ohm': OH, 'yay': SPR, 'carpisma': COL, 'kaldirma': BUO, 'cember': UCI, 'rasyonel': RAT };
 let active = 'egik-atis';
 function route() {
   const h = location.hash.replace('#', '');

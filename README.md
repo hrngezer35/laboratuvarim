@@ -1,11 +1,28 @@
 # Kurcala Fizik Lab
 
-Öğrencilerin kaydırıcılarla kurcalayabildiği etkileşimli fizik simülasyonları:
+Öğrencilerin kaydırıcılarla kurcalayabildiği etkileşimli simülasyonlar. Her simülasyonun altında "Kurcala ve keşfet" görevleri ve cevabı anında kontrol edilen bir **Kendini sına** soru bölümü bulunur.
 
-- **Eğik Atış** (`#egik-atis`): ilk hız, açı, yükseklik, hava direnci, gezegen
-- **Basit Sarkaç** (`#sarkac`): ip uzunluğu, kütle, açı, sürtünme, enerji çubukları, θ(t) grafiği
-- **Dalga Girişimi** (`#girisim`): λ, kaynaklar arası uzaklık, faz farkı, katar/düğüm kontrolü
-- **Ohm Yasası ve Devreler** (`#ohm`): tek/seri/paralel bağlama, ampul görünümü, I–V grafiği
+## Simülasyonlar
+
+| Ders | Sekme | Adres | Konu |
+|---|---|---|---|
+| AP Physics 1 · Ünite 1 | Eğik Atış | `#egik-atis` | İki boyutlu hareket, hava direnci |
+| AP Physics 1 · Ünite 4 | Çarpışma Rayı | `#carpisma` | Momentumun korunumu, esnek ve esnek olmayan çarpışma, itme |
+| AP Physics 1 · Ünite 7 | Basit Sarkaç | `#sarkac` | Periyot, enerji dönüşümü |
+| AP Physics 1 · Ünite 7 | Yay-Kütle Sistemi | `#yay` | Basit harmonik hareket, x–v–a grafikleri |
+| AP Physics 1 · Ünite 8 | Arşimet ve Basınç | `#kaldirma` | Kaldırma kuvveti, derinlik-basınç ilişkisi |
+| AP Precalculus · Ünite 1 | Rasyonel Fonksiyon | `#rasyonel` | Sıfırlar, asimptotlar, delikler |
+| AP Precalculus · Ünite 3 | Birim Çember ve Dönme Dolap | `#cember` | sin, cos, tan; sinüzoidal modelleme |
+| AP Physics 2 | Dalga Girişimi | `#girisim` | Katar ve düğüm çizgileri |
+| AP Physics 2 | Ohm Yasası | `#ohm` | Seri ve paralel devreler, I–V grafiği |
+
+Dalga girişimi ve elektrik devreleri 2024'ten beri AP Physics 1 programında yer almıyor; AP Physics 2 konusudur.
+
+## Soru bölümü
+
+- Çoktan seçmeli sorular ve cevabı sayı olarak yazılan sorular var. Sayısal soruların bir kısmında sayılar her açılışta değişir.
+- Yanlış cevapta öğrenciye tekrar deneme hakkı verilir. İpucu düğmesi ve açıklama vardır.
+- Öğrencinin çözdüğü sorular yalnızca kendi tarayıcısında saklanır (localStorage). Sunucuya hiçbir veri gönderilmez.
 
 ## Yayınlama
 
@@ -20,4 +37,4 @@ location /simulasyon/ {
 }
 ```
 
-Belirli bir sekmeyi doğrudan açmak için adresin sonuna `#sarkac`, `#girisim` veya `#ohm` ekleyin.
+Belirli bir sekmeyi doğrudan açmak için adresin sonuna tablodaki adresi ekleyin, örneğin `alanadi.com/simulasyon/#carpisma`.
