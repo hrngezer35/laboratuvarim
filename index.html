@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Öğrenciler için etkileşimli fizik simülasyonları: eğik atış, basit sarkaç, dalga girişimi, Ohm yasası ve devreler.">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Kurcala Fizik Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sabit üst bar + sekmeler; her simülasyon = büyük sahne (canvas) + sağda kontrol paneli, altında "Kurcala" görevleri */
+:root{
+  --bg:#eaeef2; --surface:#ffffff; --sunk:#f4f6f9; --ink:#15212c; --muted:#5a6876;
+  --line:#d2d9e0; --grid:#e2e7ed; --accent:#df6418; --accent-soft:#fbe6d8; --accent2:#0f7f8c; --accent2-soft:#d6eef0;
+  --good:#1f8a4c; --bad:#c2372f;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e141a; --surface:#16202a; --sunk:#111922; --ink:#e5ecf2; --muted:#93a2af;
+  --line:#2a3744; --grid:#1d2833; --accent:#ff8a3d; --accent-soft:#3a2416; --accent2:#3fc3d0; --accent2-soft:#123238;
+  --good:#4cc47f; --bad:#ff6b61; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0e141a; --surface:#16202a; --sunk:#111922; --ink:#e5ecf2; --muted:#93a2af;
+  --line:#2a3744; --grid:#1d2833; --accent:#ff8a3d; --accent-soft:#3a2416; --accent2:#3fc3d0; --accent2-soft:#123238;
+  --good:#4cc47f; --bad:#ff6b61; color-scheme:dark;}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+header.top{border-bottom:1px solid var(--line);background:var(--surface)}
+header.top .wrap{display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding-block:14px}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand h1{font-family:var(--f-display);font-weight:800;font-size:1.5rem;margin:0;letter-spacing:-.02em}
+.brand h1 span{color:var(--accent)}
+.brand small{color:var(--muted);font-size:.85rem}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;margin-left:auto;max-width:100%}
+nav.tabs a{font-family:var(--f-display);font-weight:600;text-decoration:none;color:var(--muted);padding:8px 14px;border-radius:8px;white-space:nowrap;border:1px solid transparent}
+nav.tabs a:hover{color:var(--ink);background:var(--sunk)}
+nav.tabs a[aria-current="page"]{color:var(--ink);background:var(--accent-soft);border-color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+
+main{padding-block:22px 48px}
+.sim-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:14px}
+.sim-head h2{font-family:var(--f-display);font-weight:800;font-size:clamp(1.5rem,3vw,2.1rem);margin:0;letter-spacing:-.02em;text-wrap:balance}
+.sim-head p{margin:0;color:var(--muted);max-width:65ch}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
+.stage canvas{display:block;width:100%;height:clamp(300px,56vh,560px);touch-action:none}
+.stage .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 12px;border-top:1px solid var(--line);background:var(--sunk)}
+.stage .bar .hint{color:var(--muted);font-size:.85rem;margin-left:auto}
+.panel{display:flex;flex-direction:column;gap:14px;min-width:0}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.box h3{font-family:var(--f-display);font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 10px;font-weight:600}
+.ctl{display:grid;gap:4px;margin-bottom:12px}
+.ctl:last-child{margin-bottom:0}
+.ctl .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ctl label{font-weight:700;font-size:.92rem}
+.ctl output{font-family:var(--f-mono);font-size:.85rem;color:var(--accent2);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);width:100%}
+.check{display:flex;gap:8px;align-items:center;font-size:.92rem;margin-top:4px}
+.check input{accent-color:var(--accent);width:16px;height:16px}
+button{font:inherit;font-weight:700;cursor:pointer;border-radius:8px;padding:8px 14px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+button:hover{border-color:var(--muted)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover{filter:brightness(1.07)}
+dl.read{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:0}
+dl.read dt{color:var(--muted);font-size:.9rem}
+dl.read dd{margin:0;font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right;font-size:.9rem}
+dl.read dd.big{color:var(--accent);font-weight:600}
+.formula{font-family:var(--f-mono);font-size:.82rem;background:var(--sunk);border-radius:8px;padding:8px 10px;margin-top:10px;color:var(--muted);overflow-x:auto}
+.verdict{margin-top:8px;font-weight:700;font-size:.92rem}
+.verdict.good{color:var(--good)} .verdict.bad{color:var(--bad)}
+
+.below{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.tasks ol{margin:0;padding-left:1.3em;display:grid;gap:8px}
+.tasks li{padding-left:4px}
+.tasks li b{color:var(--accent)}
+.idea p{margin:0 0 8px;max-width:65ch}
+.idea p:last-child{margin-bottom:0}
+.tag{display:inline-block;font-family:var(--f-mono);font-size:.75rem;padding:2px 7px;border-radius:999px;background:var(--accent2-soft);color:var(--accent2);margin-right:4px}
+
+@media (max-width:860px){
+  .lab,.below{grid-template-columns:minmax(0,1fr)}
+  nav.tabs{margin-left:0}
+  .stage canvas{height:clamp(280px,70vw,440px)}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><h1>Kurcala<span>.</span>Lab</h1><small>Fiziği değiştirerek öğren</small></div>
+    <nav class="tabs" aria-label="Simülasyonlar">
+      <a href="#egik-atis" data-tab="egik-atis">Eğik Atış</a>
+      <a href="#sarkac" data-tab="sarkac">Basit Sarkaç</a>
+      <a href="#girisim" data-tab="girisim">Dalga Girişimi</a>
+      <a href="#ohm" data-tab="ohm">Ohm Yasası</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ============ EĞİK ATIŞ ============ -->
+<section id="sec-egik-atis" data-sec="egik-atis">
+  <div class="sim-head">
+    <h2>Eğik Atış</h2>
+    <p>Hızı, açıyı ve yer çekimini değiştir. Kesikli çizgi topun nereye düşeceğini tahmin eder; Fırlat'a basınca gerçeğini gör.</p>
+  </div>
+  <div class="lab">
+    <div class="stage">
+      <canvas id="pj-canvas" aria-label="Eğik atış sahnesi"></canvas>
+      <div class="bar">
+        <button class="primary" id="pj-fire">Fırlat</button>
+        <button id="pj-clear">İzleri temizle</button>
+        <span class="hint">Eski atışlar gri iz olarak kalır, karşılaştırabilirsin.</span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="box" id="pj-controls"><h3>Ayarlar</h3></div>
+      <div class="box">
+        <h3>Ölçümler (son atış)</h3>
+        <dl class="read">
+          <dt>Uçuş süresi</dt><dd class="big" id="pj-T">–</dd>
+          <dt>Menzil</dt><dd class="big" id="pj-R">–</dd>
+          <dt>Maks. yükseklik</dt><dd class="big" id="pj-H">–</dd>
+          <dt>Anlık konum (x, y)</dt><dd id="pj-xy">–</dd>
+          <dt>Anlık hız (vₓ, v_y)</dt><dd id="pj-v">–</dd>
+        </dl>
+        <div class="formula" id="pj-formula"></div>
+      </div>
+    </div>
+  </div>
+  <div class="below">
+    <div class="box tasks"><h3>Kurcala ve keşfet</h3><ol>
+      <li><b>45°</b> ile at, sonra <b>30°</b> ve <b>60°</b> ile at. Menziller hakkında ne fark ettin?</li>
+      <li>Yatay hız (vₓ) uçuş boyunca değişiyor mu? Hava direncini <b>0</b> yapıp vektörleri izle.</li>
+      <li>Aynı atışı <b>Ay</b>'da yap. Menzil kaç katına çıktı? Neden?</li>
+      <li>Hava direncini aç. Artık en uzak menzil hâlâ 45°'de mi?</li>
+      <li>Atış yüksekliğini 20 m yap. En iyi açı küçüldü mü, büyüdü mü?</li>
+    </ol></div>
+    <div class="box idea"><h3>Fikir</h3>
+      <p>Hava direnci yoksa hareket iki bağımsız parçaya ayrılır: yatayda <b>sabit hız</b>, düşeyde <b>serbest düşme</b>. Top yere iki hareketin ortak süresi bitince düşer.</p>
+      <p><span class="tag">vₓ = v₀·cos θ</span><span class="tag">v_y = v₀·sin θ − g·t</span><span class="tag">R = v₀²·sin 2θ / g</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SARKAÇ ============ -->
+<section id="sec-sarkac" data-sec="sarkac" hidden>
+  <div class="sim-head">
+    <h2>Basit Sarkaç</h2>
+    <p>Topu fareyle ya da parmağınla tutup sürükle, bırak. İp uzunluğunu, kütleyi ve yer çekimini değiştirip periyodun neye bağlı olduğunu bul.</p>
+  </div>
+  <div class="lab">
+    <div class="stage">
+      <canvas id="pd-canvas" aria-label="Sarkaç sahnesi"></canvas>
+      <div class="bar">
+        <button class="primary" id="pd-play">Duraklat</button>
+        <button id="pd-reset">Başa al</button>
+        <label class="check"><input type="checkbox" id="pd-slow"> Ağır çekim</label>
+        <span class="hint">Alttaki grafik açının zamanla değişimini çizer.</span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="box" id="pd-controls"><h3>Ayarlar</h3></div>
+      <div class="box">
+        <h3>Ölçümler</h3>
+        <dl class="read">
+          <dt>Ölçülen periyot</dt><dd class="big" id="pd-Tm">ölçülüyor…</dd>
+          <dt>Formül: 2π√(L/g)</dt><dd id="pd-Tf">–</dd>
+          <dt>Anlık açı</dt><dd id="pd-th">–</dd>
+          <dt>Anlık hız</dt><dd id="pd-v">–</dd>
+        </dl>
+        <div class="formula" id="pd-energy-note">Enerji çubukları sahnenin sağ üstünde.</div>
+      </div>
+    </div>
+  </div>
+  <div class="below">
+    <div class="box tasks"><h3>Kurcala ve keşfet</h3><ol>
+      <li>Kütleyi <b>0,1 kg</b>'dan <b>5 kg</b>'a çıkar. Periyot değişti mi?</li>
+      <li>İpi <b>4 kat</b> uzat (0,5 m → 2 m). Periyot kaç katına çıktı?</li>
+      <li>Başlangıç açısını <b>10°</b> ve <b>70°</b> yap. Formül hangisinde daha çok yanılıyor?</li>
+      <li>Sürtünmeyi aç ve enerji çubuklarını izle. Toplam enerji nereye gidiyor?</li>
+      <li>Sarkacı <b>Jüpiter</b>'e götür. Daha hızlı mı sallanıyor, yavaş mı?</li>
+    </ol></div>
+    <div class="box idea"><h3>Fikir</h3>
+      <p>Küçük açılarda sarkacın periyodu yalnızca <b>ip uzunluğuna</b> ve <b>yer çekimine</b> bağlıdır. Kütle hem çekim kuvvetini hem eylemsizliği aynı oranda büyüttüğü için etkisiz kalır.</p>
+      <p>Hareket boyunca potansiyel enerji ile kinetik enerji birbirine dönüşür; sürtünme yoksa toplamları sabittir.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GİRİŞİM ============ -->
+<section id="sec-girisim" data-sec="girisim" hidden>
+  <div class="sim-head">
+    <h2>Dalga Girişimi</h2>
+    <p>İki noktasal kaynak (K₁ ve K₂) aynı anda dalga üretiyor. Sahneye dokunarak bir P noktası seç ve orada katar mı düğüm mü oluştuğunu yol farkıyla kontrol et.</p>
+  </div>
+  <div class="lab">
+    <div class="stage">
+      <canvas id="wv-canvas" aria-label="Dalga leğeni sahnesi"></canvas>
+      <div class="bar">
+        <button class="primary" id="wv-play">Duraklat</button>
+        <label class="check"><input type="checkbox" id="wv-avg"> Ortalama şiddeti göster</label>
+        <span class="hint">Sahneye dokun veya sürükle: P noktasını taşı.</span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="box" id="wv-controls"><h3>Ayarlar</h3></div>
+      <div class="box">
+        <h3>P noktası</h3>
+        <dl class="read">
+          <dt>|PK₁|</dt><dd id="wv-r1">–</dd>
+          <dt>|PK₂|</dt><dd id="wv-r2">–</dd>
+          <dt>Yol farkı</dt><dd class="big" id="wv-dp">–</dd>
+          <dt>λ cinsinden</dt><dd class="big" id="wv-n">–</dd>
+        </dl>
+        <div class="verdict" id="wv-verdict"></div>
+        <div class="formula">Katar: |PK₁−PK₂| = n·λ<br>Düğüm: |PK₁−PK₂| = (n − ½)·λ</div>
+      </div>
+    </div>
+  </div>
+  <div class="below">
+    <div class="box tasks"><h3>Kurcala ve keşfet</h3><ol>
+      <li>"Ortalama şiddeti göster"i aç. Renkli çizgiler katar, aradaki soluk çizgiler düğüm. K₁ ile K₂ arasından kaç düğüm çizgisi geçiyor?</li>
+      <li>Kaynaklar arası uzaklığı (d) artır. Düğüm çizgisi sayısı nasıl değişti?</li>
+      <li>Dalga boyunu (λ) küçült. Çizgiler sıklaştı mı, seyreldi mi?</li>
+      <li>Faz farkını <b>180°</b> yap. Merkezdeki çizgi katar mı kaldı, düğüm mü oldu?</li>
+      <li>P'yi bir düğüm çizgisine koy. Yol farkı λ'nın kaç katı çıktı?</li>
+    </ol></div>
+    <div class="box idea"><h3>Fikir</h3>
+      <p>İki dalga bir noktaya tepe-tepe ulaşırsa birbirini güçlendirir (<b>katar</b>), tepe-çukur ulaşırsa söner (<b>düğüm</b>). Hangisinin olacağını iki kaynağa olan uzaklıkların farkı belirler.</p>
+      <p>Kaynaklar arasında yaklaşık <b>2d/λ</b> kadar düğüm çizgisi oluşur.</p>
+    </div>
+  </div>
+</section>
+<!-- ============ OHM YASASI ============ -->
+<section id="sec-ohm" data-sec="ohm" hidden>
+  <div class="sim-head">
+    <h2>Ohm Yasası ve Devreler</h2>
+    <p>Pil gerilimini ve dirençleri değiştir, dirençleri seri ya da paralel bağla. Noktalar akımı gösterir: ne kadar hızlı akarsa akım o kadar büyüktür. Anahtara dokunarak devreyi aç ya da kapat.</p>
+  </div>
+  <div class="lab">
+    <div class="stage">
+      <canvas id="oh-canvas" aria-label="Elektrik devresi sahnesi"></canvas>
+      <div class="bar">
+        <button class="primary" id="oh-save">Ölçümü kaydet</button>
+        <button id="oh-clear">Grafiği temizle</button>
+        <span class="hint">Kaydettiğin her ölçüm I–V grafiğine nokta olarak eklenir.</span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="box" id="oh-controls"><h3>Ayarlar</h3></div>
+      <div class="box">
+        <h3>Ölçümler</h3>
+        <dl class="read">
+          <dt>Eşdeğer direnç (R<sub>eş</sub>)</dt><dd class="big" id="oh-Req">–</dd>
+          <dt>Ana kol akımı (I)</dt><dd class="big" id="oh-I">–</dd>
+          <dt>R₁: gerilim / akım</dt><dd id="oh-1">–</dd>
+          <dt>R₂: gerilim / akım</dt><dd id="oh-2">–</dd>
+          <dt>Toplam güç (P = V·I)</dt><dd id="oh-P">–</dd>
+        </dl>
+        <div class="formula" id="oh-formula"></div>
+      </div>
+    </div>
+  </div>
+  <div class="below">
+    <div class="box tasks"><h3>Kurcala ve keşfet</h3><ol>
+      <li><b>Tek direnç</b>, R₁ = 10 Ω. Gerilimi 2 V, 4 V, 6 V… yapıp her seferinde ölçümü kaydet. Noktalar nasıl bir çizgi oluşturdu?</li>
+      <li>R₁'i <b>20 Ω</b> yapıp aynı ölçümleri tekrarla. Yeni çizginin eğimi neden azaldı?</li>
+      <li><b>Seri</b> bağla. V₁ + V₂ toplamı neye eşit? Akım iki dirençte de aynı mı?</li>
+      <li><b>Paralel</b> bağla. I₁ + I₂ toplamı ana kol akımına eşit mi? Küçük dirençten mi büyükten mi daha çok akım geçiyor?</li>
+      <li>"Ampul olarak göster"i aç. Seri ve paralelde ampullerin parlaklığını karşılaştır. Evlerde lambalar neden paralel bağlanır?</li>
+    </ol></div>
+    <div class="box idea"><h3>Fikir</h3>
+      <p>Bir iletkenden geçen akım, uçlarındaki gerilimle doğru, direnciyle ters orantılıdır: <b>V = I·R</b>. Bu yüzden I–V grafiği orijinden geçen bir doğrudur ve eğimi <b>1/R</b>'dir.</p>
+      <p><b>Seride</b> akım her yerde aynıdır, gerilim paylaşılır. <b>Paralelde</b> gerilim her kolda aynıdır, akım paylaşılır.</p>
+      <p><span class="tag">Seri: R<sub>eş</sub> = R₁ + R₂</span><span class="tag">Paralel: 1/R<sub>eş</sub> = 1/R₁ + 1/R₂</span></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+(() => {
+/* ---------- ortak yardımcılar ---------- */
+const $ = (id) => document.getElementById(id);
+const fmt = (v, d = 1) => v.toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const DEG = Math.PI / 180;
+const GRAV = [
+  { name: 'Dünya', g: 9.81 }, { name: 'Ay', g: 1.62 }, { name: 'Mars', g: 3.71 }, { name: 'Jüpiter', g: 24.79 }
+];
+let C = {};
+function readColors() {
+  const s = getComputedStyle(document.documentElement);
+  for (const k of ['bg','surface','sunk','ink','muted','line','grid','accent','accent2','good','bad']) C[k] = s.getPropertyValue('--' + k).trim();
+}
+readColors();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors);
+new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+function hexToRgb(h) {
+  h = h.replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join('');
+  const n = parseInt(h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function addSlider(box, o, onInput) {
+  const wrap = document.createElement('div'); wrap.className = 'ctl';
+  wrap.innerHTML = `<div class="row"><label for="${o.id}">${o.label}</label><output id="${o.id}-out"></output></div>
+    <input type="range" id="${o.id}" min="${o.min}" max="${o.max}" step="${o.step}" value="${o.value}">`;
+  box.appendChild(wrap);
+  const inp = wrap.querySelector('input'), out = wrap.querySelector('output');
+  const show = () => { out.textContent = fmt(+inp.value, o.dec ?? 1) + (o.unit ? ' ' + o.unit : ''); };
+  inp.addEventListener('input', () => { show(); onInput(+inp.value); });
+  show();
+  return inp;
+}
+function addGravity(box, id, onChange) {
+  const wrap = document.createElement('div'); wrap.className = 'ctl';
+  wrap.innerHTML = `<div class="row"><label for="${id}">Gezegen</label><output id="${id}-out"></output></div>
+    <select id="${id}">${GRAV.map((p, i) => `<option value="${i}">${p.name}</option>`).join('')}</select>`;
+  box.appendChild(wrap);
+  const sel = wrap.querySelector('select'), out = wrap.querySelector('output');
+  const show = () => { out.textContent = 'g = ' + fmt(GRAV[sel.value].g, 2) + ' m/s²'; };
+  sel.addEventListener('change', () => { show(); onChange(GRAV[sel.value].g); });
+  show();
+}
+function fitCanvas(cv) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w: r.width, h: r.height };
+}
+function niceStep(range, target = 8) {
+  const raw = range / target, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
+  return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p;
+}
+function arrow(ctx, x1, y1, x2, y2, color, w = 2) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (L < 3) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), hs = Math.min(9, L * 0.4);
+  ctx.strokeStyle = ctx.fillStyle = color; ctx.lineWidth = w;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - Math.cos(a) * hs * 0.6, y2 - Math.sin(a) * hs * 0.6); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - hs * Math.cos(a - 0.45), y2 - hs * Math.sin(a - 0.45));
+  ctx.lineTo(x2 - hs * Math.cos(a + 0.45), y2 - hs * Math.sin(a + 0.45)); ctx.closePath(); ctx.fill();
+}
+const MONO = '12px "JetBrains Mono", ui-monospace, monospace';
+
+/* ======================================================
+   1) EĞİK ATIŞ
+   ====================================================== */
+const PJ = (() => {
+  const p = { v0: 20, ang: 45, h0: 0, g: 9.81, k: 0, vec: true };
+  const cv = $('pj-canvas'); const box = $('pj-controls');
+  let shots = [], anim = null, preview = null;
+  const DT = 0.002, STORE = 5; // depolanan adım = 0,01 s
+
+  function simulate(q) {
+    let x = 0, y = q.h0, vx = q.v0 * Math.cos(q.ang * DEG), vy = q.v0 * Math.sin(q.ang * DEG), t = 0, H = y, i = 0;
+    const pts = [[x, y, vx, vy]];
+    while (t < 120) {
+      const v = Math.hypot(vx, vy);
+      vx += -q.k * v * vx * DT; vy += (-q.g - q.k * v * vy) * DT;
+      const nx = x + vx * DT, ny = y + vy * DT; t += DT; i++;
+      if (ny < 0) { const f = y / (y - ny); x += (nx - x) * f; t += DT * (f - 1); y = 0; pts.push([x, 0, vx, vy]); break; }
+      x = nx; y = ny; if (y > H) H = y;
+      if (i % STORE === 0) pts.push([x, y, vx, vy]);
+    }
+    return { pts, T: t, R: x, H, q: { ...q } };
+  }
+  const updPreview = () => { preview = simulate(p); updFormula(); };
+
+  addSlider(box, { id: 'pj-v0', label: 'İlk hız (v₀)', min: 5, max: 40, step: 0.5, value: p.v0, unit: 'm/s' }, v => { p.v0 = v; updPreview(); });
+  addSlider(box, { id: 'pj-ang', label: 'Atış açısı (θ)', min: 5, max: 85, step: 1, value: p.ang, unit: '°', dec: 0 }, v => { p.ang = v; updPreview(); });
+  addSlider(box, { id: 'pj-h0', label: 'Atış yüksekliği', min: 0, max: 30, step: 1, value: p.h0, unit: 'm', dec: 0 }, v => { p.h0 = v; updPreview(); });
+  addSlider(box, { id: 'pj-k', label: 'Hava direnci (k)', min: 0, max: 0.08, step: 0.002, value: p.k, unit: '1/m', dec: 3 }, v => { p.k = v; updPreview(); });
+  addGravity(box, 'pj-g', g => { p.g = g; updPreview(); });
+  const ck = document.createElement('label'); ck.className = 'check';
+  ck.innerHTML = '<input type="checkbox" id="pj-vec" checked> Hız vektörlerini göster'; box.appendChild(ck);
+  ck.querySelector('input').addEventListener('change', e => { p.vec = e.target.checked; });
+
+  function updFormula() {
+    const th = p.ang * DEG, vx = p.v0 * Math.cos(th), vy = p.v0 * Math.sin(th);
+    const T = (vy + Math.sqrt(vy * vy + 2 * p.g * p.h0)) / p.g;
+    $('pj-formula').innerHTML = `Havasız hesap: T = ${fmt(T, 2)} s · R = ${fmt(vx * T, 1)} m · H = ${fmt(p.h0 + vy * vy / (2 * p.g), 1)} m` +
+      (p.k > 0 ? '<br>Hava direnci açık: ölçümler bu değerlerden küçük çıkar.' : '');
+  }
+  updPreview();
+
+  $('pj-fire').addEventListener('click', () => {
+    const s = simulate(p); shots.push(s); if (shots.length > 6) shots.shift();
+    anim = { s, start: performance.now() };
+    $('pj-T').textContent = '…'; $('pj-R').textContent = '…'; $('pj-H').textContent = '…';
+  });
+  $('pj-clear').addEventListener('click', () => { shots = anim ? [anim.s] : []; });
+
+  function draw(now) {
+    const { ctx, w, h } = fitCanvas(cv);
+    ctx.fillStyle = C.surface; ctx.fillRect(0, 0, w, h);
+    const ox = 48, oy = h - 34;
+    let maxX = 10, maxY = 5;
+    for (const s of [...shots, preview]) { maxX = Math.max(maxX, s.R); maxY = Math.max(maxY, s.H); }
+    const sc = Math.min((w - ox - 20) / (maxX * 1.08), (oy - 24) / (maxY * 1.15));
+    const X = x => ox + x * sc, Y = y => oy - y * sc;
+
+    // ızgara
+    const step = niceStep(Math.max((w - ox) / sc, oy / sc), 9);
+    ctx.font = MONO; ctx.lineWidth = 1;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (let x = 0; X(x) < w; x += step) {
+      ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(X(x), 0); ctx.lineTo(X(x), oy); ctx.stroke();
+      ctx.fillStyle = C.muted; ctx.fillText(fmt(x, step < 1 ? 1 : 0), X(x), oy + 8);
+    }
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (let y = step; Y(y) > 0; y += step) {
+      ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(ox, Y(y)); ctx.lineTo(w, Y(y)); ctx.stroke();
+      ctx.fillStyle = C.muted; ctx.fillText(fmt(y, step < 1 ? 1 : 0), ox - 8, Y(y));
+    }
+    ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText('x (m)', w - 8, oy - 4);
+    // zemin
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(w, oy); ctx.stroke();
+
+    // kule
+    if (p.h0 > 0) { ctx.fillStyle = C.line; ctx.fillRect(X(0) - 14, Y(p.h0), 14, oy - Y(p.h0)); }
+
+    // eski atışlar
+    shots.forEach(s => {
+      if (anim && s === anim.s) return;
+      ctx.strokeStyle = C.muted; ctx.globalAlpha = 0.45; ctx.lineWidth = 2; ctx.beginPath();
+      s.pts.forEach((pt, i) => i ? ctx.lineTo(X(pt[0]), Y(pt[1])) : ctx.moveTo(X(pt[0]), Y(pt[1]))); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.fillStyle = C.muted; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.fillText(`${s.q.ang}°`, X(s.R), oy - 6);
+    });
+
+    // tahmin
+    ctx.setLineDash([6, 6]); ctx.strokeStyle = C.accent2; ctx.lineWidth = 1.5; ctx.beginPath();
+    preview.pts.forEach((pt, i) => i ? ctx.lineTo(X(pt[0]), Y(pt[1])) : ctx.moveTo(X(pt[0]), Y(pt[1]))); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // top (namlu)
+    const th = p.ang * DEG;
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(X(0), Y(p.h0)); ctx.lineTo(X(0) + Math.cos(th) * 30, Y(p.h0) - Math.sin(th) * 30); ctx.stroke();
+    ctx.lineCap = 'butt'; ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(X(0), Y(p.h0), 8, 0, Math.PI * 2); ctx.fill();
+
+    // animasyon
+    if (anim) {
+      const s = anim.s, t = (now - anim.start) / 1000;
+      let idx = Math.min(s.pts.length - 1, Math.floor(t / (DT * STORE)));
+      const done = idx >= s.pts.length - 1;
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 2.5; ctx.beginPath();
+      for (let i = 0; i <= idx; i++) i ? ctx.lineTo(X(s.pts[i][0]), Y(s.pts[i][1])) : ctx.moveTo(X(s.pts[i][0]), Y(s.pts[i][1]));
+      ctx.stroke();
+      const [bx, by, vx, vy] = s.pts[idx];
+      if (p.vec) {
+        const vs = 2.4;
+        arrow(ctx, X(bx), Y(by), X(bx) + vx * vs, Y(by), C.accent2);
+        arrow(ctx, X(bx), Y(by), X(bx), Y(by) - vy * vs, C.accent);
+        arrow(ctx, X(bx), Y(by), X(bx) + vx * vs, Y(by) - vy * vs, C.ink, 1.5);
+      }
+      ctx.fillStyle = C.accent; ctx.beginPath(); ctx.arc(X(bx), Y(by), 7, 0, Math.PI * 2); ctx.fill();
+      $('pj-xy').textContent = `${fmt(bx)} , ${fmt(by)} m`;
+      $('pj-v').textContent = `${fmt(vx)} , ${fmt(vy)} m/s`;
+      if (done) {
+        $('pj-T').textContent = fmt(s.T, 2) + ' s'; $('pj-R').textContent = fmt(s.R, 1) + ' m'; $('pj-H').textContent = fmt(s.H, 1) + ' m';
+        // H işareti
+        ctx.setLineDash([3, 4]); ctx.strokeStyle = C.accent; ctx.lineWidth = 1;
+        const hi = s.pts.reduce((a, b) => b[1] > a[1] ? b : a);
+        ctx.beginPath(); ctx.moveTo(X(hi[0]), Y(hi[1])); ctx.lineTo(X(hi[0]), oy); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = C.accent; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+        ctx.fillText(`H = ${fmt(s.H)} m`, X(hi[0]) + 6, Y(hi[1]) - 4);
+        ctx.textAlign = 'center'; ctx.fillText(`R = ${fmt(s.R)} m`, X(s.R), oy - 18);
+      }
+    }
+    // açı etiketi
+    ctx.fillStyle = C.ink; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText(`θ = ${p.ang}°  v₀ = ${fmt(p.v0)} m/s`, ox + 10, 10);
+  }
+  return { draw };
+})();
+
+/* ======================================================
+   2) BASİT SARKAÇ
+   ====================================================== */
+const PD = (() => {
+  const p = { L: 1, m: 1, a0: 30, g: 9.81, b: 0 };
+  const cv = $('pd-canvas'), box = $('pd-controls');
+  let th, om, t, lastCross, periods, trace, running = true, drag = false, slow = false, last = null;
+  function reset() { th = p.a0 * DEG; om = 0; t = 0; lastCross = null; periods = []; trace = []; $('pd-Tm').textContent = 'ölçülüyor…'; updF(); }
+  function updF() { $('pd-Tf').textContent = fmt(2 * Math.PI * Math.sqrt(p.L / p.g), 3) + ' s'; }
+  const remeasure = () => { lastCross = null; periods = []; $('pd-Tm').textContent = 'ölçülüyor…'; updF(); };
+
+  addSlider(box, { id: 'pd-L', label: 'İp uzunluğu (L)', min: 0.2, max: 3, step: 0.05, value: p.L, unit: 'm', dec: 2 }, v => { p.L = v; reset(); });
+  addSlider(box, { id: 'pd-m', label: 'Kütle (m)', min: 0.1, max: 5, step: 0.1, value: p.m, unit: 'kg' }, v => { p.m = v; });
+  addSlider(box, { id: 'pd-a0', label: 'Başlangıç açısı', min: 5, max: 85, step: 1, value: p.a0, unit: '°', dec: 0 }, v => { p.a0 = v; reset(); });
+  addSlider(box, { id: 'pd-b', label: 'Sürtünme', min: 0, max: 0.6, step: 0.02, value: p.b, unit: '1/s', dec: 2 }, v => { p.b = v; remeasure(); });
+  addGravity(box, 'pd-g', g => { p.g = g; remeasure(); });
+  reset();
+
+  $('pd-play').addEventListener('click', e => { running = !running; e.target.textContent = running ? 'Duraklat' : 'Devam et'; });
+  $('pd-reset').addEventListener('click', reset);
+  $('pd-slow').addEventListener('change', e => { slow = e.target.checked; });
+
+  const acc = (a, w) => -(p.g / p.L) * Math.sin(a) - p.b * w;
+  function step(dt) {
+    const k1a = om, k1w = acc(th, om);
+    const k2a = om + k1w * dt / 2, k2w = acc(th + k1a * dt / 2, om + k1w * dt / 2);
+    const k3a = om + k2w * dt / 2, k3w = acc(th + k2a * dt / 2, om + k2w * dt / 2);
+    const k4a = om + k3w * dt, k4w = acc(th + k3a * dt, om + k3w * dt);
+    const prev = th;
+    th += dt / 6 * (k1a + 2 * k2a + 2 * k3a + k4a); om += dt / 6 * (k1w + 2 * k2w + 2 * k3w + k4w); t += dt;
+    if (prev < 0 && th >= 0) {
+      const tc = t - dt * th / (th - prev);
+      if (lastCross !== null) { periods.push(tc - lastCross); if (periods.length > 4) periods.shift();
+        $('pd-Tm').textContent = fmt(periods.reduce((a, b) => a + b) / periods.length, 3) + ' s'; }
+      lastCross = tc;
+    }
+  }
+  let geo = {};
+  function pos(e) { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  cv.addEventListener('pointerdown', e => {
+    const [x, y] = pos(e); const bx = geo.px + Math.sin(th) * p.L * geo.s, by = geo.py + Math.cos(th) * p.L * geo.s;
+    if (Math.hypot(x - bx, y - by) < 34) { drag = true; cv.setPointerCapture(e.pointerId); }
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!drag) return; const [x, y] = pos(e);
+    th = Math.max(-170 * DEG, Math.min(170 * DEG, Math.atan2(x - geo.px, y - geo.py))); om = 0;
+  });
+  const up = () => { if (drag) { drag = false; t = 0; trace = []; lastCross = null; periods = []; $('pd-Tm').textContent = 'ölçülüyor…'; } };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+
+  function draw(now) {
+    const dtReal = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
+    if (running && !drag) { const total = dtReal * (slow ? 0.25 : 1), n = Math.ceil(total / 0.002); for (let i = 0; i < n; i++) step(total / n); }
+    if (!drag && running) { trace.push([t, th]); while (trace.length && t - trace[0][0] > 10) trace.shift(); }
+
+    const { ctx, w, h } = fitCanvas(cv);
+    ctx.fillStyle = C.surface; ctx.fillRect(0, 0, w, h);
+    const plotH = Math.min(130, h * 0.28), topH = h - plotH;
+    const s = Math.min((topH - 50) / 3.1, (w - 40) / (2 * 3 * 1.02)); // 3 m'lik ip sığsın
+    geo = { px: w / 2, py: 28, s };
+    // tavan
+    ctx.fillStyle = C.line; ctx.fillRect(geo.px - 60, geo.py - 8, 120, 8);
+    // dikey kılavuz + başlangıç açısı yayı
+    ctx.setLineDash([4, 5]); ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(geo.px, geo.py); ctx.lineTo(geo.px, geo.py + p.L * s + 20); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = C.grid; ctx.lineWidth = 6; ctx.beginPath();
+    ctx.arc(geo.px, geo.py, p.L * s, Math.PI / 2 - p.a0 * DEG, Math.PI / 2 + p.a0 * DEG); ctx.stroke();
+    // ip + top
+    const bx = geo.px + Math.sin(th) * p.L * s, by = geo.py + Math.cos(th) * p.L * s;
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(geo.px, geo.py); ctx.lineTo(bx, by); ctx.stroke();
+    const r = 9 + Math.cbrt(p.m) * 7;
+    ctx.fillStyle = drag ? C.accent2 : C.accent; ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2); ctx.fill();
+    // hız vektörü
+    const v = om * p.L;
+    arrow(ctx, bx, by, bx + Math.cos(th) * v * 22, by - Math.sin(th) * v * 22, C.accent2);
+    // açı yayı
+    ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.beginPath();
+    ctx.arc(geo.px, geo.py, 40, Math.PI / 2, Math.PI / 2 - th, th > 0); ctx.stroke();
+    ctx.font = MONO; ctx.fillStyle = C.muted; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText(`L = ${fmt(p.L, 2)} m`, 14, 12);
+
+    // enerji çubukları
+    const KE = 0.5 * p.m * v * v, PE = p.m * p.g * p.L * (1 - Math.cos(th));
+    const E0 = Math.max(p.m * p.g * p.L * (1 - Math.cos(Math.max(p.a0 * DEG, Math.abs(th)))), KE + PE, 1e-6);
+    const bw = 18, bh = Math.min(140, topH - 70), bx0 = w - 110, by0 = 34 + bh;
+    [['KE', KE, C.accent2], ['PE', PE, C.accent], ['Top.', KE + PE, C.ink]].forEach(([lab, val, col], i) => {
+      const x = bx0 + i * 30;
+      ctx.fillStyle = C.grid; ctx.fillRect(x, by0 - bh, bw, bh);
+      ctx.fillStyle = col; const hh = bh * Math.min(1, val / E0); ctx.fillRect(x, by0 - hh, bw, hh);
+      ctx.fillStyle = C.muted; ctx.textAlign = 'center'; ctx.fillText(lab, x + bw / 2, by0 + 6);
+    });
+    ctx.textAlign = 'right'; ctx.fillStyle = C.muted; ctx.fillText(`${fmt(KE + PE, 2)} J`, w - 14, 12);
+
+    // θ(t) grafiği
+    const gy = topH, gh = plotH;
+    ctx.fillStyle = C.sunk; ctx.fillRect(0, gy, w, gh);
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+    const mid = gy + gh / 2, amp = (gh / 2 - 14) / (Math.max(p.a0, 10) * DEG * 1.05);
+    ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(44, mid); ctx.lineTo(w - 10, mid); ctx.stroke();
+    ctx.fillStyle = C.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.fillText('0°', 38, mid); ctx.fillText(`+${p.a0}°`, 38, mid - p.a0 * DEG * amp); ctx.fillText(`−${p.a0}°`, 38, mid + p.a0 * DEG * amp);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('θ(t) · son 10 s', 50, gy + 6);
+    if (trace.length > 1) {
+      const t1 = trace[trace.length - 1][0], x = tt => 44 + (w - 54) * (1 - (t1 - tt) / 10);
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.beginPath();
+      trace.forEach(([tt, a], i) => { const yy = Math.max(gy + 2, Math.min(gy + gh - 2, mid - a * amp)); i ? ctx.lineTo(x(tt), yy) : ctx.moveTo(x(tt), yy); });
+      ctx.stroke();
+    }
+    $('pd-th').textContent = fmt(th / DEG, 1) + '°';
+    $('pd-v').textContent = fmt(Math.abs(v), 2) + ' m/s';
+  }
+  return { draw };
+})();
+
+/* ======================================================
+   3) DALGA GİRİŞİMİ
+   ====================================================== */
+const WV = (() => {
+  const p = { lam: 4, d: 12, phi: 0, avg: false };
+  const VW = 60, SPEED = 8; // sahne genişliği 60 cm, dalga hızı 8 cm/s
+  const cv = $('wv-canvas'), box = $('wv-controls');
+  const off = document.createElement('canvas'), octx = off.getContext('2d');
+  let running = true, tm = 0, last = null, probe = null, geo = {};
+
+  addSlider(box, { id: 'wv-lam', label: 'Dalga boyu (λ)', min: 1.5, max: 10, step: 0.1, value: p.lam, unit: 'cm' }, v => { p.lam = v; });
+  addSlider(box, { id: 'wv-d', label: 'Kaynaklar arası (d)', min: 0, max: 30, step: 0.5, value: p.d, unit: 'cm' }, v => { p.d = v; });
+  addSlider(box, { id: 'wv-phi', label: 'Faz farkı', min: 0, max: 360, step: 15, value: p.phi, unit: '°', dec: 0 }, v => { p.phi = v; });
+  const fr = document.createElement('div'); fr.className = 'formula'; box.appendChild(fr);
+
+  $('wv-play').addEventListener('click', e => { running = !running; e.target.textContent = running ? 'Duraklat' : 'Devam et'; });
+  $('wv-avg').addEventListener('change', e => { p.avg = e.target.checked; });
+
+  function setProbe(e) { const r = cv.getBoundingClientRect(); probe = [(e.clientX - r.left) / geo.s - VW / 2, (e.clientY - r.top) / geo.s - geo.hcm / 2]; }
+  let dragging = false;
+  cv.addEventListener('pointerdown', e => { dragging = true; cv.setPointerCapture(e.pointerId); setProbe(e); });
+  cv.addEventListener('pointermove', e => { if (dragging) setProbe(e); });
+  cv.addEventListener('pointerup', () => dragging = false); cv.addEventListener('pointercancel', () => dragging = false);
+
+  function draw(now) {
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now; if (running) tm += dt;
+    const { ctx, w, h } = fitCanvas(cv);
+    const s = w / VW, hcm = h / s; geo = { s, hcm };
+    if (!probe) probe = [p.d / 2 + 6, -hcm * 0.3];
+    const cell = 3, cols = Math.ceil(w / cell), rows = Math.ceil(h / cell);
+    if (off.width !== cols || off.height !== rows) { off.width = cols; off.height = rows; }
+    const img = octx.createImageData(cols, rows), D = img.data;
+    const k = 2 * Math.PI / p.lam, om = 2 * Math.PI * SPEED / p.lam, ph = p.phi * DEG;
+    const x1 = -p.d / 2, x2 = p.d / 2;
+    const bg = hexToRgb(C.surface), cp = hexToRgb(C.accent2), cn = hexToRgb(C.accent);
+    for (let j = 0; j < rows; j++) {
+      const y = (j + 0.5) * cell / s - hcm / 2;
+      for (let i = 0; i < cols; i++) {
+        const x = (i + 0.5) * cell / s - VW / 2;
+        const r1 = Math.hypot(x - x1, y), r2 = Math.hypot(x - x2, y);
+        const a1 = 1 / Math.sqrt(1 + r1 * 0.15), a2 = 1 / Math.sqrt(1 + r2 * 0.15);
+        const o = (j * cols + i) * 4; let col, f;
+        if (p.avg) {
+          const re = a1 * Math.cos(k * r1) + a2 * Math.cos(k * r2 + ph), im = a1 * Math.sin(k * r1) + a2 * Math.sin(k * r2 + ph);
+          f = Math.min(1, (re * re + im * im) / 1.6); col = cp;
+        } else {
+          const z = a1 * Math.sin(k * r1 - om * tm) + a2 * Math.sin(k * r2 - om * tm + ph);
+          f = Math.min(1, Math.abs(z) / 1.3); col = z > 0 ? cp : cn;
+        }
+        D[o] = bg[0] + (col[0] - bg[0]) * f; D[o + 1] = bg[1] + (col[1] - bg[1]) * f; D[o + 2] = bg[2] + (col[2] - bg[2]) * f; D[o + 3] = 255;
+      }
+    }
+    octx.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = true; ctx.drawImage(off, 0, 0, cols * cell, rows * cell);
+
+    const SX = x => (x + VW / 2) * s, SY = y => (y + hcm / 2) * s;
+    // kaynaklar
+    ctx.font = MONO; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    [[x1, 'K₁'], [x2, 'K₂']].forEach(([x, lab]) => {
+      ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(SX(x), SY(0), 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = C.surface; ctx.fillRect(SX(x) - 12, SY(0) + 8, 24, 16);
+      ctx.fillStyle = C.ink; ctx.fillText(lab, SX(x), SY(0) + 9);
+    });
+    // P
+    const [px, py] = probe, r1 = Math.hypot(px - x1, py), r2 = Math.hypot(px - x2, py);
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(SX(x1), SY(0)); ctx.lineTo(SX(px), SY(py)); ctx.lineTo(SX(x2), SY(0)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = C.surface; ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(SX(px), SY(py), 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+    ctx.fillStyle = C.surface; ctx.fillRect(SX(px) + 9, SY(py) - 24, 16, 16);
+    ctx.fillStyle = C.ink; ctx.fillText('P', SX(px) + 12, SY(py) - 9);
+    // ölçek çubuğu
+    const sbx = 14, sby = h - 18;
+    ctx.fillStyle = C.surface; ctx.fillRect(sbx - 6, sby - 20, 5 * s + 46, 28);
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sbx, sby); ctx.lineTo(sbx + 5 * s, sby); ctx.stroke();
+    ctx.fillStyle = C.ink; ctx.textBaseline = 'bottom'; ctx.fillText('5 cm', sbx, sby - 4);
+
+    // okumalar
+    const dp = Math.abs(r1 - r2), n = dp / p.lam;
+    // faz farkı koşulu kaydırır: (r1 − r2)/λ + φ/360 tam sayıysa katar
+    const q = (r1 - r2) / p.lam + p.phi / 360;
+    const frac = Math.abs(q - Math.round(q));
+    $('wv-r1').textContent = fmt(r1) + ' cm'; $('wv-r2').textContent = fmt(r2) + ' cm';
+    $('wv-dp').textContent = fmt(dp, 2) + ' cm'; $('wv-n').textContent = fmt(n, 2) + ' λ';
+    const vEl = $('wv-verdict');
+    if (frac < 0.12) { vEl.textContent = 'Katar: dalgalar birbirini güçlendiriyor.'; vEl.className = 'verdict good'; }
+    else if (frac > 0.38) { vEl.textContent = 'Düğüm: dalgalar birbirini söndürüyor.'; vEl.className = 'verdict bad'; }
+    else { vEl.textContent = 'Arada: kısmi güçlenme.'; vEl.className = 'verdict'; }
+    if (p.phi % 360 !== 0) vEl.textContent += ' (Faz farkı koşulu kaydırıyor.)';
+    fr.innerHTML = `Frekans f = v/λ = ${fmt(SPEED / p.lam, 2)} Hz<br>Dalga hızı v = ${SPEED} cm/s` +
+      (p.d > 0 ? `<br>Beklenen düğüm çizgisi ≈ ${2 * Math.floor(p.d / p.lam + 0.5)} (faz farkı 0° iken)` : '');
+  }
+  return { draw };
+})();
+
+/* ======================================================
+   4) OHM YASASI VE DEVRELER
+   ====================================================== */
+const OH = (() => {
+  const p = { mode: 'tek', V: 6, R1: 10, R2: 20, sw: true, bulb: false };
+  const cv = $('oh-canvas'), box = $('oh-controls');
+  let saved = [], ph = { m: 0, a: 0, b: 0 }, last = null, geo = {};
+
+  const mw = document.createElement('div'); mw.className = 'ctl';
+  mw.innerHTML = `<div class="row"><label for="oh-mode">Bağlantı türü</label></div>
+    <select id="oh-mode"><option value="tek">Tek direnç</option><option value="seri">Seri (R₁ ve R₂ arka arkaya)</option><option value="paralel">Paralel (R₁ ve R₂ yan yana)</option></select>`;
+  box.appendChild(mw);
+  addSlider(box, { id: 'oh-V', label: 'Pil gerilimi (V)', min: 0, max: 12, step: 0.5, value: p.V, unit: 'V' }, v => { p.V = v; });
+  addSlider(box, { id: 'oh-R1', label: 'Direnç R₁', min: 1, max: 50, step: 1, value: p.R1, unit: 'Ω', dec: 0 }, v => { p.R1 = v; });
+  const r2 = addSlider(box, { id: 'oh-R2', label: 'Direnç R₂', min: 1, max: 50, step: 1, value: p.R2, unit: 'Ω', dec: 0 }, v => { p.R2 = v; });
+  const r2box = r2.closest('.ctl');
+  const sel = mw.querySelector('select');
+  const onMode = () => { p.mode = sel.value; r2box.hidden = p.mode === 'tek'; };
+  sel.addEventListener('change', onMode); onMode();
+  const cks = document.createElement('div');
+  cks.innerHTML = '<label class="check"><input type="checkbox" id="oh-sw" checked> Anahtar kapalı</label><label class="check"><input type="checkbox" id="oh-bulb"> Dirençleri ampul olarak göster</label>';
+  box.appendChild(cks);
+  const swIn = $('oh-sw');
+  swIn.addEventListener('change', () => { p.sw = swIn.checked; });
+  $('oh-bulb').addEventListener('change', e => { p.bulb = e.target.checked; });
+
+  function solve() {
+    const on = p.sw, V = p.V; let Req, I, I1, I2, V1, V2;
+    if (p.mode === 'tek') { Req = p.R1; I = on ? V / Req : 0; I1 = I; I2 = 0; V1 = I * p.R1; V2 = 0; }
+    else if (p.mode === 'seri') { Req = p.R1 + p.R2; I = on ? V / Req : 0; I1 = I2 = I; V1 = I * p.R1; V2 = I * p.R2; }
+    else { Req = p.R1 * p.R2 / (p.R1 + p.R2); V1 = V2 = on ? V : 0; I1 = V1 / p.R1; I2 = V2 / p.R2; I = I1 + I2; }
+    return { Req, I, I1, I2, V1, V2, P: (on ? V : 0) * I };
+  }
+
+  $('oh-save').addEventListener('click', () => {
+    const S = solve(); if (!p.sw) return;
+    saved.push({ V: p.V, I: S.I, R: S.Req }); if (saved.length > 40) saved.shift();
+  });
+  $('oh-clear').addEventListener('click', () => { saved = []; });
+  cv.addEventListener('pointerdown', e => {
+    if (!geo.sw) return; const r = cv.getBoundingClientRect();
+    if (Math.hypot(e.clientX - r.left - geo.sw[0], e.clientY - r.top - geo.sw[1]) < 30) { p.sw = !p.sw; swIn.checked = p.sw; }
+  });
+
+  function clearBox(ctx, x, y, hw, hh) { ctx.fillStyle = C.surface; ctx.fillRect(x - hw, y - hh, hw * 2, hh * 2); }
+  function resistor(ctx, x, y, vert, power) {
+    if (p.bulb) {
+      const f = p.sw ? 1 - Math.exp(-power / 2.5) : 0;
+      clearBox(ctx, x, y, 18, 18);
+      if (f > 0.01) {
+        const g = ctx.createRadialGradient(x, y, 4, x, y, 14 + 34 * f);
+        g.addColorStop(0, C.accent); g.addColorStop(1, 'transparent');
+        ctx.globalAlpha = 0.25 + 0.6 * f; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 14 + 34 * f, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+      }
+      ctx.fillStyle = f > 0.01 ? C.accent : C.surface; ctx.globalAlpha = f > 0.01 ? 0.35 + 0.65 * f : 1;
+      ctx.beginPath(); ctx.arc(x, y, 14, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x - 10, y - 10); ctx.lineTo(x + 10, y + 10); ctx.moveTo(x + 10, y - 10); ctx.lineTo(x - 10, y + 10); ctx.stroke();
+      return;
+    }
+    const L = 46, A = 7, n = 6;
+    vert ? clearBox(ctx, x, y, 12, L / 2 + 1) : clearBox(ctx, x, y, L / 2 + 1, 12);
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.beginPath();
+    for (let i = 0; i <= n * 2; i++) {
+      const u = -L / 2 + (L * i) / (n * 2), o = i === 0 || i === n * 2 ? 0 : (i % 2 ? A : -A);
+      vert ? (i ? ctx.lineTo(x + o, y + u) : ctx.moveTo(x + o, y + u)) : (i ? ctx.lineTo(x + u, y + o) : ctx.moveTo(x + u, y + o));
+    }
+    ctx.stroke();
+  }
+  function labels(ctx, x, y, align, lines) {
+    ctx.font = '11.5px "JetBrains Mono", ui-monospace, monospace'; ctx.textAlign = align; ctx.textBaseline = 'middle';
+    lines.forEach(([t, col], i) => { ctx.fillStyle = col; ctx.fillText(t, x, y + (i - (lines.length - 1) / 2) * 15); });
+  }
+
+  function draw(now) {
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
+    const S = solve();
+    const sp = i => Math.min(360, i * 60);
+    ph.m += sp(S.I) * dt; ph.a += sp(S.I1) * dt; ph.b += sp(S.I2) * dt;
+
+    const { ctx, w, h } = fitCanvas(cv);
+    ctx.fillStyle = C.surface; ctx.fillRect(0, 0, w, h);
+    const wide = w >= 640;
+    const ca = wide ? { x: 0, y: 0, w: w * 0.58, h } : { x: 0, y: 0, w, h: h * 0.6 };
+    const ga = wide ? { x: w * 0.58, y: 0, w: w * 0.42, h } : { x: 0, y: h * 0.6, w, h: h * 0.4 };
+    const m = Math.max(30, Math.min(56, ca.w * 0.12));
+    const L = ca.x + m + 8, R = ca.x + ca.w - m, T = ca.y + m, B = ca.y + ca.h - m + 4, my = (T + B) / 2;
+    const x2 = L + (R - L) * 0.58, swX = L + (x2 - L) * 0.3, amX = L + (x2 - L) * 0.74;
+    geo.sw = [swX, T];
+
+    let segs;
+    if (p.mode !== 'paralel') segs = [[L, my, L, T, 'm'], [L, T, R, T, 'm'], [R, T, R, B, 'm'], [R, B, L, B, 'm'], [L, B, L, my, 'm']];
+    else segs = [[L, my, L, T, 'm'], [L, T, x2, T, 'm'], [x2, T, R, T, 'a'], [R, T, R, B, 'a'], [R, B, x2, B, 'a'], [x2, T, x2, B, 'b'], [x2, B, L, B, 'm'], [L, B, L, my, 'm']];
+
+    // teller
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+    segs.forEach(([a, b, c, d]) => { ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); });
+    ctx.lineCap = 'butt';
+    if (p.mode === 'paralel') { ctx.fillStyle = C.ink; [[x2, T], [x2, B]].forEach(([a, b]) => { ctx.beginPath(); ctx.arc(a, b, 4.5, 0, Math.PI * 2); ctx.fill(); }); }
+    // akım noktaları
+    if (S.I > 0) {
+      const SP = 24; ctx.fillStyle = C.accent2;
+      segs.forEach(([a, b, c, d, k]) => {
+        const len = Math.hypot(c - a, d - b);
+        for (let s0 = ph[k] % SP; s0 < len; s0 += SP) {
+          const u = s0 / len; ctx.beginPath(); ctx.arc(a + (c - a) * u, b + (d - b) * u, 3.2, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+    }
+
+    // pil
+    clearBox(ctx, L, my, 22, 11);
+    ctx.fillStyle = C.ink;
+    ctx.fillRect(L - 18, my - 7, 36, 3); ctx.fillRect(L - 9, my + 3, 18, 5);
+    ctx.font = MONO; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText('+', L + 22, my - 12); ctx.fillText('−', L + 22, my + 12);
+    labels(ctx, L + 34, my, 'left', [['Pil', C.muted], [`${fmt(p.V)} V`, C.ink]]);
+
+    // anahtar
+    clearBox(ctx, swX, T, 20, 16);
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(swX - 16, T);
+    p.sw ? ctx.lineTo(swX + 16, T) : ctx.lineTo(swX + 16 * Math.cos(-0.6), T + 32 * Math.sin(-0.6) / 1.1);
+    ctx.stroke();
+    ctx.fillStyle = C.surface; ctx.lineWidth = 2;
+    [swX - 16, swX + 16].forEach(x => { ctx.beginPath(); ctx.arc(x, T, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
+    labels(ctx, swX, T - 26, 'center', [[p.sw ? 'Anahtar: kapalı' : 'Anahtar: açık', p.sw ? C.muted : C.bad]]);
+
+    // ampermetre
+    ctx.fillStyle = C.surface; ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(amX, T, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = C.ink; ctx.font = 'bold 14px "Atkinson Hyperlegible", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('A', amX, T + 1);
+    labels(ctx, amX, T + 30, 'center', [[`${fmt(S.I, 2)} A`, C.accent]]);
+
+    // dirençler
+    const r1l = [[`R₁ = ${p.R1} Ω`, C.ink], [`V₁ = ${fmt(S.V1, 2)} V`, C.muted], [`I₁ = ${fmt(S.I1, 2)} A`, C.accent]];
+    const r2l = [[`R₂ = ${p.R2} Ω`, C.ink], [`V₂ = ${fmt(S.V2, 2)} V`, C.muted], [`I₂ = ${fmt(S.I2, 2)} A`, C.accent]];
+    resistor(ctx, R, my, true, S.V1 * S.I1);
+    labels(ctx, R - 24, my, 'right', r1l);
+    if (p.mode === 'seri') { const bx = (L + R) / 2 + 20; resistor(ctx, bx, B, false, S.V2 * S.I2); labels(ctx, bx, B - 44, 'center', r2l); }
+    if (p.mode === 'paralel') { resistor(ctx, x2, my, true, S.V2 * S.I2); labels(ctx, x2 - 24, my, 'right', r2l); }
+
+    if (S.I > 4) labels(ctx, ca.x + ca.w / 2, ca.y + 14, 'center', [['Yüksek akım! Gerçek devrede teller ısınır.', C.bad]]);
+
+    // ---- I–V grafiği ----
+    const gx0 = ga.x + (wide ? 50 : 54), gx1 = ga.x + ga.w - 16, gy0 = ga.y + 34, gy1 = ga.y + ga.h - 34;
+    if (wide) { ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ga.x, 0); ctx.lineTo(ga.x, h); ctx.stroke(); }
+    else { ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, ga.y); ctx.lineTo(w, ga.y); ctx.stroke(); }
+    let imax = Math.max(0.5, 12 / S.Req, ...saved.map(s => s.I));
+    const ist = niceStep(imax, 5); imax = Math.ceil(imax / ist) * ist;
+    const GX = v => gx0 + (gx1 - gx0) * v / 12, GY = i => gy1 - (gy1 - gy0) * i / imax;
+    ctx.font = MONO; ctx.lineWidth = 1;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (let v = 0; v <= 12; v += 2) { ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(GX(v), gy0); ctx.lineTo(GX(v), gy1); ctx.stroke(); ctx.fillStyle = C.muted; ctx.fillText(v, GX(v), gy1 + 6); }
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (let i = 0; i <= imax + 1e-9; i += ist) { ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(gx0, GY(i)); ctx.lineTo(gx1, GY(i)); ctx.stroke(); ctx.fillStyle = C.muted; ctx.fillText(fmt(i, ist < 1 ? (ist < 0.1 ? 2 : 1) : 0), gx0 - 6, GY(i)); }
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(gx0, gy0); ctx.lineTo(gx0, gy1); ctx.lineTo(gx1, gy1); ctx.stroke();
+    ctx.fillStyle = C.ink; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText('I (A)', gx0 - 30, ga.y + 12); ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText('V (volt)', gx1, gy1 - 4);
+    // kuram çizgisi
+    ctx.save(); ctx.beginPath(); ctx.rect(gx0, gy0, gx1 - gx0, gy1 - gy0); ctx.clip();
+    ctx.setLineDash([5, 5]); ctx.strokeStyle = C.accent2; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(GX(0), GY(0)); ctx.lineTo(GX(12), GY(12 / S.Req)); ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+    // kaydedilen noktalar
+    saved.forEach(s => {
+      const same = Math.abs(s.R - S.Req) < 1e-9;
+      ctx.fillStyle = same ? C.accent2 : C.surface; ctx.strokeStyle = same ? C.accent2 : C.muted; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(GX(s.V), GY(s.I), 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+    if (p.sw) { ctx.fillStyle = C.accent; ctx.beginPath(); ctx.arc(GX(p.V), GY(S.I), 6, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = C.accent2; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText(`eğim = 1/R = ${fmt(1 / S.Req, 3)} A/V`, gx0 + 8, gy0 + 4);
+
+    // panel
+    $('oh-Req').textContent = fmt(S.Req, 2) + ' Ω';
+    $('oh-I').textContent = fmt(S.I, 3) + ' A';
+    $('oh-1').textContent = `${fmt(S.V1, 2)} V / ${fmt(S.I1, 3)} A`;
+    $('oh-2').textContent = p.mode === 'tek' ? '–' : `${fmt(S.V2, 2)} V / ${fmt(S.I2, 3)} A`;
+    $('oh-P').textContent = fmt(S.P, 2) + ' W';
+    $('oh-formula').innerHTML = !p.sw ? 'Anahtar açık: devre tamamlanmadığı için akım geçmez.' :
+      p.mode === 'tek' ? `I = V / R = ${fmt(p.V)} / ${p.R1} = ${fmt(S.I, 3)} A` :
+      p.mode === 'seri' ? `R<sub>eş</sub> = ${p.R1} + ${p.R2} = ${S.Req} Ω<br>I = ${fmt(p.V)} / ${S.Req} = ${fmt(S.I, 3)} A<br>V₁ + V₂ = ${fmt(S.V1 + S.V2, 2)} V` :
+      `R<sub>eş</sub> = (${p.R1}·${p.R2}) / (${p.R1}+${p.R2}) = ${fmt(S.Req, 2)} Ω<br>I₁ + I₂ = ${fmt(S.I1 + S.I2, 3)} A`;
+  }
+  return { draw };
+})();
+
+/* ---------- sekmeler + döngü ---------- */
+const SIMS = { 'egik-atis': PJ, 'sarkac': PD, 'girisim': WV, 'ohm': OH };
+let active = 'egik-atis';
+function route() {
+  const h = location.hash.replace('#', '');
+  active = SIMS[h] ? h : 'egik-atis';
+  document.querySelectorAll('[data-sec]').forEach(s => s.hidden = s.dataset.sec !== active);
+  document.querySelectorAll('[data-tab]').forEach(a => a.dataset.tab === active ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+}
+window.addEventListener('hashchange', route); route();
+function loop(now) { try { SIMS[active].draw(now); } catch (e) { console.error(e); } requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+})();
+</script>
+
+</body>
+</html>
