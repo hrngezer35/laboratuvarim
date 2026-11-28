@@ -117,11 +117,36 @@ dl.read dd.big{color:var(--accent);font-weight:600}
 .idea p:last-child{margin-bottom:0}
 .tag{display:inline-block;font-family:var(--f-mono);font-size:.75rem;padding:2px 7px;border-radius:999px;background:var(--accent2-soft);color:var(--accent2);margin-right:4px}
 
+/* Enerji çubukları: öğrenci çizer (HTML sütunlar, erişilebilir kaydırıcı), sonra kontrol eder */
+.en-q{margin:0 0 6px;font-weight:700;max-width:60ch}
+.en-sys{margin:0;color:var(--muted);font-size:.88rem}
+.ebwrap{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.ebfig{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.ebfig figcaption{font-family:var(--f-display);font-weight:700;font-size:.9rem}
+.mu-s{color:var(--muted);font-weight:400;font-family:var(--f-body);font-size:.82rem}
+.ebchart{--cell:15px;display:grid;grid-template-columns:repeat(4,26px);column-gap:5px;row-gap:4px;padding:6px 6px 0;border-left:2px solid var(--muted);border-bottom:2px solid var(--muted)}
+.ebcol{display:flex;flex-direction:column-reverse;gap:2px;height:calc(var(--cell) * 10 + 18px);cursor:pointer;border-radius:4px;touch-action:none;user-select:none}
+.ebchart.given .ebcol{cursor:default}
+.ebcol:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.ebcell{height:var(--cell);border-radius:3px;background:transparent;border:1px dashed var(--grid)}
+.ebcell.on{background:var(--accent);border-color:var(--accent)}
+.ebchart.given .ebcell.on{background:var(--accent2);border-color:var(--accent2)}
+.ebcell.ghost{box-shadow:inset 0 0 0 2px var(--good)}
+.ebcell.ghost:not(.on){background:color-mix(in srgb,var(--good) 16%,transparent);border-style:solid;border-color:var(--good)}
+.eblab{text-align:center;font-family:var(--f-mono);font-size:.78rem;color:var(--muted);padding:2px 0 4px}
+.ebtip{margin:10px 0 0;color:var(--muted);font-size:.82rem}
+.enfb{margin-top:10px;font-size:.9rem}
+.enfb:empty{display:none}
+.enfb .pts{font-family:var(--f-display);font-weight:800;font-size:1.05rem;margin-bottom:6px}
+.enfb ul{margin:0;padding-left:1.1em;display:grid;gap:5px}
+.enfb li.ok{color:var(--good)} .enfb li.no{color:var(--bad)}
+.enfb li span{color:var(--ink)}
+.enfb .ap{margin-top:8px;color:var(--muted);font-size:.82rem}
 @media (max-width:860px){
   .lab,.below{grid-template-columns:minmax(0,1fr)}
   nav.tabs{margin-left:0}
   .stage canvas{height:clamp(280px,70vw,440px)}
-  #uc-canvas,#ra-canvas,#bu-canvas,#cl-canvas,#sp-canvas{height:min(125vw,560px)}
+  #uc-canvas,#ra-canvas,#bu-canvas,#cl-canvas,#sp-canvas,#en-canvas{height:min(125vw,560px)}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
@@ -135,6 +160,7 @@ dl.read dd.big{color:var(--accent);font-weight:600}
     <nav class="tabs" aria-label="Simülasyonlar">
       <div class="grp"><span><span lang="en">AP Physics 1</span></span>
         <a href="#egik-atis" data-tab="egik-atis">Eğik Atış</a>
+        <a href="#enerji" data-tab="enerji">Enerji Çubukları</a>
         <a href="#carpisma" data-tab="carpisma">Çarpışma</a>
         <a href="#sarkac" data-tab="sarkac">Sarkaç</a>
         <a href="#yay" data-tab="yay">Yay-Kütle</a>
@@ -201,6 +227,65 @@ dl.read dd.big{color:var(--accent);font-weight:600}
 </section>
 
 <!-- ============ SARKAÇ ============ -->
+<!-- ============ ENERJİ ÇUBUKLARI ============ -->
+<section id="sec-enerji" data-sec="enerji" hidden>
+  <div class="sim-head">
+    <span class="unit"><span lang="en">AP Physics 1</span> · Ünite 3: İş, Enerji ve Güç · <span lang="en">Translation Between Representations</span></span>
+    <h2>Enerji Çubukları: Çiz, Sonra Doğrula</h2>
+    <p>Önce sen çiz: A durumunun çubukları verildi, B durumunun çubuklarını kendin oluştur. Sonra kontrol et ve simülasyonu oynatıp gerçek değerlerle karşılaştır. AP sınavının açık uçlu bölümünde tam olarak bu beceri puanlanıyor.</p>
+  </div>
+  <div class="lab">
+    <div class="stage">
+      <canvas id="en-canvas" aria-label="Enerji çubukları sahnesi: sistem ve canlı enerji grafiği"></canvas>
+      <div class="bar">
+        <button class="primary" id="en-new">Yeni soru</button>
+        <button id="en-play" disabled>Simülasyonla doğrula</button>
+        <button id="en-loop" disabled>Serbest oynat</button>
+        <span class="hint" id="en-hint">Canlı çubuklar, kontrol ettikten sonra açılır.</span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="box">
+        <h3>Soru</h3>
+        <div class="ctl"><div class="row"><label for="en-sc">Durum türü</label><output id="en-sc-out"></output></div>
+          <select id="en-sc">
+            <option value="">Karışık</option>
+            <option value="dusme">Yaya düşen blok</option>
+            <option value="sarkac">Sarkaç</option>
+            <option value="rampa">Rampa ve yay</option>
+            <option value="surtunme">Sürtünmeli zemin</option>
+          </select></div>
+        <p class="en-q" id="en-q"></p>
+        <p class="en-sys" id="en-sys"></p>
+      </div>
+      <div class="box">
+        <h3>Enerji çubuk grafiği</h3>
+        <div class="ebwrap">
+          <figure class="ebfig"><figcaption>A · <span class="mu-s">verilen</span></figcaption><div class="ebchart given" id="en-given"></div></figure>
+          <figure class="ebfig"><figcaption>B · <span class="mu-s">sen çiz</span></figcaption><div class="ebchart" id="en-mine"></div></figure>
+        </div>
+        <p class="ebtip">Bir sütuna dokun ya da sürükle. Klavyede ok tuşlarını kullanabilirsin. 1 kare = 1 birim enerji.</p>
+        <div class="qact"><button class="primary" id="en-check">Kontrol et</button><button id="en-clear">Temizle</button></div>
+        <div class="enfb" id="en-fb" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+  <div class="below">
+    <div class="box tasks"><h3>Kurcala ve keşfet</h3><ol>
+      <li>"Yaya düşen blok"ta B, bloğun yaya <b>ilk değdiği</b> an. O anda yay enerjisi neden hâlâ sıfır?</li>
+      <li>Sürtünmesiz bir durumda A'daki çubukların toplamı ile senin B çubuklarının toplamı <b>aynı</b> mı?</li>
+      <li>"Sürtünmeli zemin"de mekanik enerji azalıyor. Kaybolan enerji hangi çubuğa gidiyor?</li>
+      <li>Sarkaçta ip, bloğa iş yapar mı? Çubuklarda ip için neden ayrı bir enerji yok?</li>
+      <li>Kontrol ettikten sonra "Serbest oynat" ile hareketi izle: K ve U<sub>g</sub> çubukları nasıl yer değiştiriyor?</li>
+    </ol></div>
+    <div class="box idea"><h3>Fikir</h3>
+      <p>Dışarıdan iş yapılmayan bir sistemde toplam enerji <b>korunur</b>: çubuklar biçim değiştirir ama toplam yükseklik aynı kalır. Sürtünme varsa ve zemin sisteme dahilse, azalan mekanik enerji <b>iç enerjiye</b> (ısıya) dönüşür.</p>
+      <p>AP puanlamasında dikkat edilenler: sıfır olan enerji için çubuk çizilmez; çubukların <b>birbirine oranı</b> doğru olmalıdır; U<sub>g</sub> için seçilen referans seviyesi tutarlı kullanılır.</p>
+      <p><span class="tag">K = ½mv²</span><span class="tag">U<sub>g</sub> = mgh</span><span class="tag">U<sub>s</sub> = ½kx²</span><span class="tag">ΔE<sub>iç</sub> = f·d</span></p>
+    </div>
+  </div>
+</section>
+
 <section id="sec-sarkac" data-sec="sarkac" hidden>
   <div class="sim-head">
     <span class="unit"><span lang="en">AP Physics 1</span> · Ünite 7: Salınımlar</span>
@@ -1901,6 +1986,339 @@ const RAT = (() => {
 })();
 
 /* ======================================================
+   2) ENERJİ ÇUBUKLARI: önce çiz, sonra simülasyonla doğrula
+   AP Physics 1 "Translation Between Representations" becerisi: öğrenci B durumunun
+   çubuklarını çizer; kontrol, simülasyonun gerçek değerleriyle (birim cinsinden) yapılır.
+   ====================================================== */
+const EN = (() => {
+  const cv = $('en-canvas');
+  const BARS = [
+    { k: 'K', html: 'K', txt: 'K', name: 'kinetik enerji' },
+    { k: 'Ug', html: 'U<sub>g</sub>', txt: 'Ug', name: 'yerçekimi potansiyel enerjisi' },
+    { k: 'Us', html: 'U<sub>s</sub>', txt: 'Us', name: 'yay potansiyel enerjisi' },
+    { k: 'Eth', html: 'ΔE<sub>iç</sub>', txt: 'ΔEiç', name: 'iç enerji (ısı)' },
+  ];
+  const MAXU = 10, DTS = 0.002;
+  const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)]; // ortak pick bu modülden sonra tanımlanıyor
+  const firstIdx = (fr, f) => { const i = fr.findIndex(f); return i < 0 ? fr.length - 1 : i; };
+  const E = (K = 0, Ug = 0, Us = 0, Eth = 0) => ({ K, Ug, Us, Eth });
+  const nameOf = { dusme: 'Yaya düşen blok', sarkac: 'Sarkaç', rampa: 'Rampa ve yay', surtunme: 'Sürtünmeli zemin' };
+
+  /* ---------- senaryolar: her biri kareleri (fizik) ve B adaylarını (tam sayı birimli) üretir ---------- */
+  // 1) Durgun blok yukarıdan, dik duran yayın üstüne düşer. Birim: toplam enerji N. Referans: en alt nokta.
+  function dusme(N) {
+    const dU = pick([1, 2, 3, 4].filter(d => d < N && (N - d) % 2 === 0));
+    const H = 1 - dU / N, d = dU / N, kk = 2 / (d * d);
+    const fr = []; let y = 0, v = 0, t = 0, up = false;
+    while (t < 12) {
+      const yy = Math.min(y, 1), Ug = N * (1 - yy), Us = yy > H ? N * ((yy - H) / d) ** 2 : 0;
+      fr.push({ y: yy, e: E(Math.max(0, N - Ug - Us), Ug, Math.min(N, Us)) });
+      v += (1 - (y > H ? kk * (y - H) : 0)) * DTS; y += v * DTS; t += DTS;
+      if (v < 0) up = true;
+      if (up && y <= 0) break;
+    }
+    const iMax = fr.reduce((b, f, i) => (f.y > fr[b].y ? i : b), 0);
+    const half = (N - dU) / 2;
+    return {
+      key: 'dusme', N, dt: DTS, frames: fr, sys: 'blok + yay + Dünya', ref: 'U<sub>g</sub> = 0: bloğun ulaştığı en alt nokta.',
+      info: `Yaya kadar düşüş h = ${fmt(H, 2)} m, yayın en çok sıkışması d = ${fmt(d, 2)} m.`,
+      cands: [
+        { name: 'blok, yaya kadarki düşüşün (h) yarısındayken', idx: firstIdx(fr, f => f.y >= H / 2), e: E(half, N - half),
+          why: { K: `Serbest düşüşte kaybedilen U<sub>g</sub> kadar K kazanılır: h'nin yarısında ${half} birim.`, Ug: `Hâlâ referansın üstünde; başlangıçtaki ${N} birimden ${half} birim azaldı.`, Us: 'Blok yaya henüz değmedi.' } },
+        { name: 'blok yaya ilk değdiği an', idx: firstIdx(fr, f => f.y >= H), e: E(N - dU, dU),
+          why: { K: 'Düşüş boyunca kaybedilen U<sub>g</sub> kinetik enerjiye döndü.', Ug: `Blok, referansın yay sıkışma mesafesi kadar üstünde: ${dU} birim.`, Us: 'Yaya yeni değdi; yay henüz sıkışmadı, U<sub>s</sub> = 0.' } },
+        { name: 'yay en çok sıkıştığında', idx: iMax, e: E(0, 0, N),
+          why: { K: 'En alt noktada blok bir an durur, K = 0.', Ug: 'Referans seviyesindesin, U<sub>g</sub> = 0.', Us: 'Bütün enerji sıkışan yayda toplanır.' } },
+      ],
+      a: { name: 'blok durgun halde bırakılıyor', e: E(0, N) },
+      draw(ctx, R, f, marks) {
+        const pad = 34, ground = R.y + R.h - 26, span = R.h - pad - 26 - 52, ppu = span / (1 + 0.15), l0 = d + 0.15;
+        const py = yy => ground - l0 * ppu + (yy - H) * ppu, cx = R.x + R.w * 0.42, bs = Math.min(46, ppu * 0.22);
+        ctx.fillStyle = C.sunk; ctx.fillRect(R.x, ground, R.w, R.h - (ground - R.y));
+        ctx.strokeStyle = C.muted; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(R.x + 10, ground); ctx.lineTo(R.x + R.w - 10, ground); ctx.stroke();
+        refLine(ctx, R, py(1), 'U_g = 0');
+        marks.forEach(m => ghostRect(ctx, cx - bs / 2, py(fr[m.idx].y) - bs, bs, bs, m.label));
+        // boyut çizgileri: h (yaya kadar düşüş) ve d (sıkışma)
+        const dx = cx - bs / 2 - 34;
+        ctx.strokeStyle = C.muted; ctx.fillStyle = C.muted; ctx.lineWidth = 1; ctx.font = MONO; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        [[py(0), py(H), 'h'], [py(H), py(1), 'd']].forEach(([a, b, t]) => {
+          ctx.beginPath(); ctx.moveTo(dx, a + 2); ctx.lineTo(dx, b - 2); ctx.moveTo(dx - 5, a + 2); ctx.lineTo(dx + 5, a + 2); ctx.moveTo(dx - 5, b - 2); ctx.lineTo(dx + 5, b - 2); ctx.stroke();
+          ctx.fillText(t, dx - 8, (a + b) / 2);
+        });
+        const top = Math.max(py(f.y), py(H));
+        zig(ctx, cx, ground, cx, top, 9, 14);
+        ctx.fillStyle = C.muted; ctx.fillRect(cx - 18, top - 3, 36, 4);
+        ctx.fillStyle = C.accent; ctx.fillRect(cx - bs / 2, py(f.y) - bs, bs, bs);
+        ctx.fillStyle = C.muted; ctx.font = MONO; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        ctx.fillText('m', cx + bs / 2 + 6, py(f.y) - bs / 2 + 4);
+      },
+    };
+  }
+  // 2) Sarkaç: θ0'dan durgun bırakılır. Referans: en alt nokta.
+  function sarkac(N) {
+    const th0 = pick([40, 50, 60]) * DEG, h0 = 1 - Math.cos(th0);
+    const fr = []; let th = th0, om = 0, t = 0, flips = 0, prev = 0;
+    while (t < 20) {
+      const Ug = N * (1 - Math.cos(th)) / h0; fr.push({ th, e: E(Math.max(0, N - Ug), Math.min(N, Ug)) });
+      om += -Math.sin(th) * DTS; th += om * DTS; t += DTS;
+      if (prev !== 0 && Math.sign(om) !== Math.sign(prev)) flips++;
+      prev = om; if (flips >= 2) break;
+    }
+    const j = ri(1, N - 1);
+    return {
+      key: 'sarkac', N, dt: DTS, frames: fr, sys: 'top + Dünya (ip iş yapmaz)', ref: 'U<sub>g</sub> = 0: salınımın en alt noktası.',
+      cands: [
+        { name: 'top en alt noktadan geçerken', idx: firstIdx(fr, f => f.th <= 0), e: E(N, 0),
+          why: { K: 'En alt noktada hız en büyüktür; bütün enerji K.', Ug: 'Referans seviyesindesin, U<sub>g</sub> = 0.', Us: 'Bu sistemde yay yok.' } },
+        { name: `top, başlangıç yüksekliğinin ${j}/${N}'i kadar yüksekteyken (inerken)`, idx: firstIdx(fr, f => f.e.Ug <= j), e: E(N - j, j),
+          why: { K: `Kaybedilen ${N - j} birim U<sub>g</sub> kinetik enerjiye döner.`, Ug: `U<sub>g</sub> yükseklikle orantılı: yüksekliğin ${j}/${N}'i → ${j} birim.`, Us: 'Bu sistemde yay yok.' } },
+      ],
+      a: { name: 'top durgun halde bırakılıyor', e: E(0, N) },
+      draw(ctx, R, f, marks) {
+        const L = Math.min(R.h - 90, R.w * 0.62), px = R.x + R.w * 0.45, py0 = R.y + 34;
+        const P = a => [px + L * Math.sin(a), py0 + L * Math.cos(a)];
+        refLine(ctx, R, py0 + L, 'U_g = 0');
+        ctx.strokeStyle = C.line; ctx.setLineDash([4, 5]); ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(px, py0, L, Math.PI / 2 - th0, Math.PI / 2 + th0); ctx.stroke(); ctx.setLineDash([]);
+        marks.forEach(m => { const [x, y] = P(fr[m.idx].th); ghostCircle(ctx, x, y, 15, m.label); });
+        const [bx, by] = P(f.th);
+        ctx.fillStyle = C.muted; ctx.fillRect(px - 40, py0 - 6, 80, 6);
+        ctx.strokeStyle = C.ink; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(px, py0); ctx.lineTo(bx, by); ctx.stroke();
+        ctx.fillStyle = C.accent; ctx.beginPath(); ctx.arc(bx, by, 15, 0, Math.PI * 2); ctx.fill();
+      },
+    };
+  }
+  // 3) Sürtünmesiz rampadan kayan blok, düz zeminde yatay bir yaya çarpar. Referans: zemin.
+  function rampa(N) {
+    const xs = 1.5, cm = 0.35, bw = 0.12;
+    const z = x => (x < 1 ? (1 - x) ** 2 : 0), dz = x => (x < 1 ? -2 * (1 - x) : 0);
+    const U = x => ({ Ug: N * z(x - bw / 2), Us: x > xs ? N * ((x - xs) / cm) ** 2 : 0 });
+    const fr = []; let x = 0.004 + bw / 2, dir = 1, t = 0;
+    while (t < 30) {
+      const u = U(x), K = Math.max(0, N - u.Ug - u.Us);
+      fr.push({ x, e: E(K, Math.min(N, u.Ug), Math.min(N, u.Us)) });
+      let v = Math.sqrt(2 * K / N);
+      if (K <= 0) { if (dir > 0) dir = -1; v = 0.004; }
+      x += dir * v / Math.sqrt(1 + dz(x - bw / 2) ** 2) * DTS; t += DTS;
+      if (dir < 0 && x <= 0.004 + bw / 2) break;
+    }
+    const j = ri(1, N - 1), j2 = ri(1, N - 1), iMax = fr.reduce((b, f, i) => (f.x > fr[b].x ? i : b), 0);
+    return {
+      key: 'rampa', N, dt: DTS, frames: fr, sys: 'blok + yay + Dünya (sürtünme yok)', ref: 'U<sub>g</sub> = 0: düz zemin.',
+      cands: [
+        { name: `blok rampada, yüksekliğin ${j}/${N}'i kadar yüksekteyken`, idx: firstIdx(fr, f => f.e.Ug <= j), e: E(N - j, j),
+          why: { K: `İnerken kaybedilen ${N - j} birim U<sub>g</sub> kinetik enerjiye döner.`, Ug: `Yüksekliğin ${j}/${N}'i → ${j} birim.`, Us: 'Blok yaya henüz ulaşmadı.' } },
+        { name: 'blok düz zeminde, yaya değmeden önce', idx: firstIdx(fr, f => f.x >= 1.25), e: E(N),
+          why: { K: 'Zemin seviyesinde bütün enerji K\'dır.', Ug: 'Zemin referans seviyesi, U<sub>g</sub> = 0.', Us: 'Yaya henüz değmedi.' } },
+        { name: `yay, toplam enerjinin ${j2}/${N}'ini depolayacak kadar sıkışmışken`, idx: firstIdx(fr, f => f.e.Us >= j2), e: E(N - j2, 0, j2),
+          why: { K: `Yay ${j2} birim aldı, blokta ${N - j2} birim K kaldı.`, Ug: 'Zemin seviyesindesin, U<sub>g</sub> = 0.', Us: `Soruda verildiği gibi ${j2} birim.` } },
+        { name: 'yay en çok sıkıştığında', idx: iMax, e: E(0, 0, N),
+          why: { K: 'Blok bir an durur, K = 0.', Ug: 'Zemin seviyesindesin, U<sub>g</sub> = 0.', Us: 'Bütün enerji yayda.' } },
+      ],
+      a: { name: 'blok rampanın tepesinde durgun', e: E(0, N) },
+      draw(ctx, R, f, marks) {
+        const xw = xs + cm + 0.22, sx = (R.w - 40) / (xw + 0.04), floor = R.y + R.h - 30, sz = Math.min(R.h - 110, sx * 1.1);
+        const X = x => R.x + 20 + x * sx, Y = zz => floor - zz * sz, bs = Math.max(18, bw * sx);
+        ctx.fillStyle = C.sunk; ctx.beginPath(); ctx.moveTo(X(0), Y(1));
+        for (let x = 0; x <= 1; x += 0.02) ctx.lineTo(X(x), Y(z(x)));
+        ctx.lineTo(X(xw), floor); ctx.lineTo(X(xw), R.y + R.h); ctx.lineTo(X(0), R.y + R.h); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = C.muted; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(0), Y(1));
+        for (let x = 0; x <= 1; x += 0.02) ctx.lineTo(X(x), Y(z(x)));
+        ctx.lineTo(X(xw), floor); ctx.stroke();
+        ctx.fillStyle = C.muted; ctx.fillRect(X(xw), floor - 70, 8, 70);
+        refLine(ctx, R, floor, 'U_g = 0 (zemin)', X(1.02), 'left', true);
+        const blk = (xx) => [X(xx) - bs, Y(z(xx - bw / 2)) - bs];
+        const front = Math.max(f.x, xs);
+        zig(ctx, X(front), floor - bs / 2, X(xw), floor - bs / 2, 8, 11);
+        marks.forEach(m => { const [x, y] = blk(fr[m.idx].x); ghostRect(ctx, x, y, bs, bs, m.label); });
+        const [bx, by] = blk(f.x);
+        ctx.fillStyle = C.accent; ctx.fillRect(bx, by, bs, bs);
+      },
+    };
+  }
+  // 4) Sürtünmeli zeminde kayan blok yavaşlayıp durur. Sistem blok + zemin: mekanik enerji iç enerjiye dönüşür.
+  function surtunme(N) {
+    const T = 2, dt = DTS * 2, fr = [];
+    for (let t = 0; t <= T + 0.5; t += dt) { const s = Math.min(1, t / T), x = 1 - (1 - s) ** 2; fr.push({ x, s, e: E(N * (1 - x), 0, 0, N * x) }); }
+    const j = ri(1, N - 1);
+    return {
+      key: 'surtunme', N, dt, frames: fr, sys: 'blok + zemin (sürtünme sistemin içinde)', ref: 'Hareket yatay: U<sub>g</sub> değişmez, 0 alınır.',
+      cands: [
+        { name: `blok, duracağı yolun ${j}/${N}'ini gittiğinde`, idx: firstIdx(fr, f => f.x >= j / N - 1e-9), e: E(N - j, 0, 0, j),
+          why: { K: `Sürtünme kuvveti sabit: gidilen yolun ${j}/${N}'inde K'nın ${j} birimi azalır.`, Ug: 'Yükseklik değişmiyor.', Us: 'Yay yok.', Eth: `Azalan ${j} birim mekanik enerji ısıya (iç enerjiye) dönüşür.` } },
+        { name: 'blok durduğunda', idx: firstIdx(fr, f => f.s >= 1), e: E(0, 0, 0, N),
+          why: { K: 'Blok durdu, K = 0.', Ug: 'Yükseklik değişmiyor.', Us: 'Yay yok.', Eth: 'Başlangıçtaki bütün kinetik enerji ısıya dönüştü.' } },
+      ],
+      a: { name: 'blok zemin üzerinde kaymaya başlıyor', e: E(N) },
+      draw(ctx, R, f, marks) {
+        const floor = R.y + R.h * 0.62, X = x => R.x + 30 + x * (R.w - 110), bs = 40;
+        const hot = f.e.Eth / N;
+        const g = ctx.createLinearGradient(X(0), 0, X(f.x), 0);
+        g.addColorStop(0, `rgba(${hexToRgb(C.accent).join(',')},${0.15 + 0.35 * hot})`); g.addColorStop(1, `rgba(${hexToRgb(C.accent).join(',')},${0.05 + 0.5 * hot})`);
+        ctx.fillStyle = C.sunk; ctx.fillRect(R.x, floor, R.w, R.y + R.h - floor);
+        ctx.fillStyle = g; ctx.fillRect(X(0), floor, Math.max(0, X(f.x) - X(0) + bs), 10);
+        ctx.strokeStyle = C.muted; ctx.lineWidth = 1;
+        for (let x = R.x + 6; x < R.x + R.w; x += 12) { ctx.beginPath(); ctx.moveTo(x, floor + 14); ctx.lineTo(x + 8, floor + 4); ctx.stroke(); }
+        ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(R.x + 10, floor); ctx.lineTo(R.x + R.w - 10, floor); ctx.stroke();
+        marks.forEach(m => ghostRect(ctx, X(fr[m.idx].x), floor - bs, bs, bs, m.label));
+        ctx.fillStyle = C.accent; ctx.fillRect(X(f.x), floor - bs, bs, bs);
+        const v = f.s < 1 ? (1 - f.s) : 0;
+        if (v > 0.02) arrow(ctx, X(f.x) + bs / 2, floor - bs - 14, X(f.x) + bs / 2 + 70 * v, floor - bs - 14, C.accent2, 2.5);
+        ctx.fillStyle = C.muted; ctx.font = MONO; ctx.textAlign = 'left';
+        ctx.fillText('pürüzlü zemin', R.x + 12, floor + 30);
+      },
+    };
+  }
+  const MAKERS = { dusme, sarkac, rampa, surtunme };
+
+  /* ---------- çizim yardımcıları ---------- */
+  function zig(ctx, x1, y1, x2, y2, n, amp) {
+    const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L;
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(x1, y1);
+    for (let i = 1; i < n * 2; i++) { const s = i / (n * 2), side = i % 2 ? 1 : -1; ctx.lineTo(x1 + ux * L * s - uy * amp * side, y1 + uy * L * s + ux * amp * side); }
+    ctx.lineTo(x2, y2); ctx.stroke();
+  }
+  function refLine(ctx, R, y, txt, lx = R.x + R.w - 10, align = 'right', below = false) {
+    ctx.strokeStyle = C.accent2; ctx.setLineDash([6, 5]); ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(R.x + 8, y); ctx.lineTo(R.x + R.w - 8, y); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = C.accent2; ctx.font = MONO; ctx.textAlign = align; ctx.textBaseline = below ? 'top' : 'bottom'; ctx.fillText(txt, lx, below ? y + 5 : y - 3);
+  }
+  function mark(ctx, x, y, label) {
+    ctx.fillStyle = C.ink; ctx.font = 'bold 14px ' + getComputedStyle(document.body).fontFamily; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, x, y);
+  }
+  function ghostRect(ctx, x, y, w, h, label) {
+    ctx.strokeStyle = C.muted; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5; ctx.strokeRect(x, y, w, h); ctx.setLineDash([]); mark(ctx, x + w / 2, y + h / 2, label);
+  }
+  function ghostCircle(ctx, x, y, r, label) {
+    ctx.strokeStyle = C.muted; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); mark(ctx, x, y, label);
+  }
+  function liveBars(ctx, R, e, shown, N) {
+    ctx.fillStyle = C.ink; ctx.font = 'bold 13px ' + getComputedStyle(document.body).fontFamily; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText('Simülasyon (gerçek)', R.x + R.w / 2, R.y + 6);
+    const top = R.y + 30, bot = R.y + R.h - 26, left = R.x + 26, right = R.x + R.w - 8, uh = (bot - top) / MAXU, bw = (right - left) / BARS.length;
+    ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+    for (let u = 1; u <= MAXU; u++) { ctx.beginPath(); ctx.moveTo(left, bot - u * uh); ctx.lineTo(right, bot - u * uh); ctx.stroke(); }
+    ctx.strokeStyle = C.muted; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(left, top); ctx.lineTo(left, bot); ctx.lineTo(right, bot); ctx.stroke();
+    ctx.font = MONO; ctx.fillStyle = C.muted; ctx.textBaseline = 'top';
+    BARS.forEach((b, i) => {
+      const cx = left + bw * (i + 0.5);
+      ctx.textAlign = 'center'; ctx.fillStyle = C.muted; ctx.fillText(b.txt, cx, bot + 6);
+      if (!shown) return;
+      const v = e[b.k], hgt = v * uh;
+      ctx.fillStyle = C.accent2; ctx.fillRect(cx - bw * 0.32, bot - hgt, bw * 0.64, hgt);
+      if (v > 0.05) { ctx.fillStyle = C.ink; ctx.textBaseline = 'bottom'; ctx.fillText(fmt(v, 1), cx, bot - hgt - 2); ctx.textBaseline = 'top'; }
+    });
+    if (!shown) {
+      ctx.fillStyle = C.muted; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '13px ' + getComputedStyle(document.body).fontFamily;
+      ['Önce çiz,', 'sonra kontrol et'].forEach((s, k) => ctx.fillText(s, (left + right) / 2, (top + bot) / 2 - 9 + k * 18));
+    } else {
+      const tot = BARS.reduce((a, b) => a + e[b.k], 0);
+      ctx.fillStyle = C.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.font = MONO; ctx.fillText(`toplam ${fmt(tot, 1)} / ${N}`, right, R.y + 22 - 4);
+    }
+  }
+
+  /* ---------- çubuk grafiği (HTML, klavye ve dokunmayla) ---------- */
+  function chart(el, vals, editable, onChange) {
+    el.innerHTML = '';
+    const cols = BARS.map((b, i) => {
+      const col = document.createElement('div'); col.className = 'ebcol';
+      for (let u = 0; u < MAXU; u++) { const c = document.createElement('div'); c.className = 'ebcell'; col.appendChild(c); }
+      if (editable) {
+        col.tabIndex = 0; col.setAttribute('role', 'slider'); col.setAttribute('aria-valuemin', '0'); col.setAttribute('aria-valuemax', String(MAXU));
+        col.setAttribute('aria-label', `B durumu, ${b.name}`);
+        const fromY = (cy) => { const r = col.getBoundingClientRect(), cell = r.height / MAXU; return Math.max(0, Math.min(MAXU, Math.ceil((r.bottom - cy) / cell))); };
+        // Dokun: o kareye kadar doldur; dolu en üst kareye yeniden dokunmak bir azaltır. Sürükle: parmağın olduğu yüksekliğe ayarla.
+        let dragging = false, y0 = 0;
+        col.addEventListener('pointerdown', ev => {
+          dragging = true; y0 = ev.clientY; col.setPointerCapture(ev.pointerId);
+          const v = fromY(ev.clientY); set(i, v === vals[i] ? v - 1 : v); col.focus({ preventScroll: true });
+        });
+        col.addEventListener('pointermove', ev => {
+          if (!dragging) return;
+          const cell = col.getBoundingClientRect().height / MAXU;
+          if (Math.abs(ev.clientY - y0) > cell * 0.6) set(i, fromY(ev.clientY));
+        });
+        col.addEventListener('pointerup', () => { dragging = false; });
+        col.addEventListener('keydown', ev => {
+          const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[ev.key];
+          if (d) { ev.preventDefault(); set(i, Math.max(0, Math.min(MAXU, vals[i] + d))); }
+          if (ev.key === 'Home' || ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); set(i, 0); }
+        });
+      }
+      el.appendChild(col); return col;
+    });
+    BARS.forEach(b => { const l = document.createElement('div'); l.className = 'eblab'; l.innerHTML = b.html; el.appendChild(l); });
+    function paint(ghost) {
+      cols.forEach((col, i) => {
+        [...col.children].forEach((c, u) => { c.classList.toggle('on', u < vals[i]); c.classList.toggle('ghost', !!ghost && u < ghost[i]); });
+        if (editable) { col.setAttribute('aria-valuenow', String(vals[i])); col.setAttribute('aria-valuetext', `${vals[i]} birim`); }
+      });
+    }
+    function set(i, v) { if (vals[i] === v) return; vals[i] = v; paint(); onChange?.(); }
+    paint();
+    return { paint };
+  }
+
+  /* ---------- soru akışı ---------- */
+  const sel = $('en-sc'), fbEl = $('en-fb');
+  let inst, target, mine, mineChart, checked = false, head = 0, mode = 'idle', last = 0;
+  sel.addEventListener('change', () => { $('en-sc-out').textContent = ''; newQ(); });
+  function newQ() {
+    const key = sel.value || pick(Object.keys(MAKERS).filter(k => k !== inst?.key));
+    inst = MAKERS[key](pick([4, 5, 6, 8]));
+    target = pick(inst.cands);
+    mine = [0, 0, 0, 0]; checked = false; head = 0; mode = 'idle';
+    $('en-q').innerHTML = `<b>${nameOf[key]}.</b> A: ${inst.a.name}. <b>B: ${target.name}.</b> B için enerji çubuklarını çiz.`;
+    $('en-sys').innerHTML = `Sistem: ${inst.sys}. ${inst.ref} ${inst.info ? inst.info + ' ' : ''}A'daki toplam enerji ${inst.N} birim.`;
+    chart($('en-given'), BARS.map(b => inst.a.e[b.k]), false);
+    mineChart = chart($('en-mine'), mine, true, () => { if (checked) { checked = false; fbEl.innerHTML = ''; ui(); } });
+    fbEl.innerHTML = ''; ui();
+  }
+  function ui() {
+    $('en-play').disabled = !checked; $('en-loop').disabled = !checked;
+    $('en-loop').textContent = mode === 'loop' ? 'Duraklat' : 'Serbest oynat';
+    $('en-hint').textContent = checked ? 'Simülasyon A\'dan başlar ve B\'de durur.' : 'A ve B konumları kesik çizgiyle işaretli. Canlı çubuklar kontrol ettikten sonra açılır.';
+  }
+  function check() {
+    const want = BARS.map(b => target.e[b.k]); let pts = 0; const li = [];
+    BARS.forEach((b, i) => {
+      if (mine[i] === want[i]) { pts++; li.push(`<li class="ok">✓ ${b.html}: doğru (${want[i]} birim).</li>`); }
+      else li.push(`<li class="no">✗ ${b.html}: sende ${mine[i]}, olması gereken ${want[i]}. <span>${target.why[b.k] ?? 'Bu senaryoda bu enerji türü yok.'}</span></li>`);
+    });
+    const sum = mine.reduce((a, v) => a + v, 0);
+    if (sum === inst.N) { pts++; li.push(`<li class="ok">✓ Toplam korundu (${inst.N} birim).</li>`); }
+    else li.push(`<li class="no">✗ Toplam: sende ${sum}, A'da ${inst.N} birim. <span>Sisteme dışarıdan iş yapılmıyor; toplam enerji aynı kalmalı.${inst.key === 'surtunme' ? ' Sürtünmeyle azalan mekanik enerji ΔE<sub>iç</sub> çubuğuna yazılır.' : ''}</span></li>`);
+    fbEl.innerHTML = `<div class="pts">${pts} / 5 puan</div><ul>${li.join('')}</ul>
+      <p class="ap">AP puanlamasında sıfır olan enerji için çubuk çizilmez ve çubukların birbirine oranı önemlidir. Yeşil çerçeve doğru yüksekliği gösterir. Şimdi "Simülasyonla doğrula" ile hareketi izle.</p>`;
+    checked = true; mineChart.paint(want); ui();
+  }
+  $('en-check').addEventListener('click', check);
+  $('en-clear').addEventListener('click', () => { mine.fill(0); checked = false; fbEl.innerHTML = ''; mineChart.paint(); ui(); });
+  $('en-new').addEventListener('click', newQ);
+  $('en-play').addEventListener('click', () => { head = 0; mode = 'toB'; ui(); });
+  $('en-loop').addEventListener('click', () => { mode = mode === 'loop' ? 'idle' : 'loop'; ui(); });
+  newQ();
+
+  function draw(now) {
+    const { ctx, w, h } = fitCanvas(cv);
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
+    const F = inst.frames, step = dt / 0.75 / inst.dt;
+    if (mode === 'toB') { head += step; if (head >= target.idx) { head = target.idx; mode = 'idle'; ui(); } }
+    else if (mode === 'loop') { head += step; if (head >= F.length - 1) head = 0; }
+    const f = F[Math.max(0, Math.min(F.length - 1, Math.floor(head)))];
+    ctx.fillStyle = C.surface; ctx.fillRect(0, 0, w, h);
+    const narrow = w < 560, bwid = narrow ? Math.max(150, w * 0.4) : Math.min(260, w * 0.32);
+    const scene = { x: 0, y: 0, w: w - bwid, h }, bars = { x: w - bwid, y: 8, w: bwid - 8, h: h - 16 };
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(scene.w, 12); ctx.lineTo(scene.w, h - 12); ctx.stroke();
+    const marks = [{ idx: 0, label: 'A' }, { idx: target.idx, label: 'B' }];
+    inst.draw(ctx, scene, f, marks);
+    liveBars(ctx, bars, f.e, checked, inst.N);
+  }
+  return { draw };
+})();
+
+/* ======================================================
    KENDİNİ SINA: soru motoru
    ====================================================== */
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
@@ -2139,8 +2557,27 @@ quiz('ohm', [
   { q: 'Aynı pile iki özdeş ampul bağlanıyor. Hangi bağlamada ampuller daha parlak yanar?', opts: ['Seri', 'Paralel', 'İkisinde aynı', 'Ampullere bağlı'], a: 1, sim: true, ex: 'Paralelde her ampulün gerilimi pilin tam gerilimidir. Seride gerilim ikiye bölünür ve her ampulün gücü dörtte birine iner.' }
 ]);
 
+/* ---------- Enerji çubukları ---------- */
+quiz('enerji', [
+  { q: 'Blok + yay + Dünya sisteminde blok yukarıdan yaya düşüyor. Yay en çok sıkıştığı anda hangi çubuk en uzundur? (U<sub>g</sub> = 0 en alt noktada)', opts: ['K', 'U<sub>g</sub>', 'U<sub>s</sub>', 'Hepsi eşit'], a: 2, sim: true,
+    ex: 'En alt noktada blok bir an durur (K = 0) ve referans seviyesindedir (U<sub>g</sub> = 0). Bütün enerji yayda depolanır.' },
+  { q: 'Sürtünmeli zeminde kayan blok için sistem "blok + zemin" seçilirse sistemin toplam enerjisine ne olur?', opts: ['Azalır', 'Korunur; mekanik enerji iç enerjiye dönüşür', 'Artar', 'Sıfır olur'], a: 1, sim: true,
+    ex: 'Sürtünme sistemin içinde olduğu için dışarıdan iş yapılmaz. K azalır, ΔE<sub>iç</sub> aynı miktarda artar ve toplam aynı kalır.' },
+  { q: 'Bir enerji çubuk grafiğinde bir enerji türü sıfırsa AP puanlamasında ne beklenir?', opts: ['O türe küçük bir çubuk çizilir', 'O türe çubuk çizilmez', 'Çubuk negatif yöne çizilir', 'O türün adı silinir'], a: 1,
+    ex: 'Sıfır enerji için çubuk çizilmez. Puanlayıcılar çubukların varlığına ve birbirine oranına bakar.' },
+  { gen: () => { const h = pick([0.8, 1.25, 2, 3.2, 5]); const v = Math.sqrt(2 * 9.81 * h);
+      return { q: `Bir blok sürtünmesiz bir rampadan durgun halde, ${n2(h)} m yükseklikten bırakılıyor. Zemine indiğinde hızı kaç m/s'dir? (g = 9,81 m/s²)`, a: v,
+        ex: `U<sub>g</sub> tamamen K'ya döner: mgh = ½mv² → v = √(2gh) = √(2·9,81·${n2(h)}) ≈ ${n2(v)} m/s. Kütle sadeleşir.` }; },
+    unit: 'm/s', hint: 'Başlangıçtaki U<sub>g</sub> = mgh, sondaki K = ½mv². İkisini eşitle.' },
+  { gen: () => { const k = pick([100, 200, 400, 500]), x = pick([0.1, 0.2, 0.3]); const U = 0.5 * k * x * x;
+      return { q: `Yay sabiti ${k} N/m olan bir yay ${n2(x)} m sıkıştırılıyor. Yayda depolanan enerji kaç J'dür?`, a: U, ex: `U<sub>s</sub> = ½kx² = ½·${k}·${n2(x)}² = ${n2(U)} J.` }; },
+    unit: 'J', hint: 'U<sub>s</sub> = ½·k·x²' },
+  { q: 'Sarkaç, başlangıç yüksekliğinin yarısındayken (sürtünme yok) çubuklar nasıl olmalı?', opts: ['K ve U<sub>g</sub> eşit, toplam başlangıçtakiyle aynı', 'Yalnız K, toplamın yarısı kadar', 'U<sub>g</sub> başlangıçtakiyle aynı, K sıfır', 'K başlangıçtaki U<sub>g</sub>\'nin iki katı'], a: 0, sim: true,
+    ex: 'Yüksekliğin yarısında U<sub>g</sub> yarıya iner. Kaybedilen yarı kinetik enerjiye döner; toplam değişmez.' }
+]);
+
 /* ---------- sekmeler + döngü ---------- */
-const SIMS = { 'egik-atis': PJ, 'sarkac': PD, 'girisim': WV, 'ohm': OH, 'yay': SPR, 'carpisma': COL, 'kaldirma': BUO, 'cember': UCI, 'rasyonel': RAT };
+const SIMS = { 'egik-atis': PJ, 'enerji': EN, 'sarkac': PD, 'girisim': WV, 'ohm': OH, 'yay': SPR, 'carpisma': COL, 'kaldirma': BUO, 'cember': UCI, 'rasyonel': RAT };
 let active = 'egik-atis';
 function route() {
   const h = location.hash.replace('#', '');
